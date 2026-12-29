@@ -7686,7 +7686,7 @@ function exportAppBackup(){
     a.download = 'FUCHS_Boule_App_Backup.json';
     a.click();
     URL.revokeObjectURL(a.href);
-    showToast('Backup wurde exportiert.');
+    showToast('Backup gespeichert: FUCHS_Boule_App_Backup.json, meist im Ordner „Downloads“.');
   }catch(err){
     showToast('Backup konnte nicht exportiert werden.');
   }

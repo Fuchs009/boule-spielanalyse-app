@@ -1,5 +1,5 @@
 'use strict';
-const PREFIX='boule-spielanalyse-', CACHE=PREFIX+'1.0.1';
+const PREFIX='boule-spielanalyse-', CACHE=PREFIX+'1.0.2';
 const ROOT=new URL('./',self.registration.scope).href;
 const FILES=['pwa.js','zentrale.js','fuchs.webp','intro.webp','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'].map(f=>new URL(f,ROOT).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
