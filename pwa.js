@@ -56,28 +56,11 @@
   const DEFAULT_PLAYERS='Alex|Ben|Chris|Daniel|Elias|Felix';
   const hasOwnData=()=>state.savedHistories.length>0||anyBoardHasData()||state.playerLibrary.join('|')!==DEFAULT_PLAYERS;
   const importInput=document.getElementById('backupImportInput');
-  /* Daten als kopierter Text (aus FUCHS_Daten_abholen.html), falls kein Datei-Backup möglich ist. */
-  async function textToBackup(text){
-    text=text.replace(/\s+/g,m=>text.trim().startsWith('{')?m:'').trim();
-    if(text.startsWith('{')){JSON.parse(text);return text}
-    const m=/^FUCHS1:([A-Za-z0-9+/=]+):ENDE$/.exec(text);if(!m)throw Error('unvollständig');
-    const bytes=Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0));
-    return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-  }
-  function showPaste(done){
-    const o=dialog('Kopierte Daten einfügen','<p>Halte den Finger auf das Feld, wähle <b>„Einfügen“</b> und tippe dann auf „Übernehmen“.</p><textarea rows="5" aria-label="Kopierte Daten" autocomplete="off" spellcheck="false" style="font-size:16px"></textarea><p role="status" style="color:#991b1b;margin-top:8px"></p>',[
-      ['Übernehmen',async close=>{let json;
-        try{json=await textToBackup(o.querySelector('textarea').value)}catch(e){o.querySelector('[role=status]').textContent='Der Text ist nicht vollständig. Bitte noch einmal kopieren und einfügen.';return}
-        importAppBackup({target:{files:[new File([json],'backup.json')],value:''}});close();done?.()},true],
-      ['Abbrechen',close=>close()]]);
-  }
-  const pasteBtn=document.createElement('button');pasteBtn.type='button';pasteBtn.className='backupBtn';pasteBtn.textContent='Kopierte Daten einfügen';pasteBtn.onclick=()=>showPaste();
-  importInput.closest('.backupBlock').querySelector('.backupActions').append(pasteBtn);
   function showWelcome(){
     if(flag.get(START_KEY)||hasOwnData())return;
     const done=close=>{flag.set(START_KEY);close()};
     const o=dialog('Hast du schon Daten?','<p>Wenn du die bisherige HTML-Version benutzt hast, kannst du Spieler, Spiele und Historie jetzt übernehmen.</p><ol><li>Bisherige Version öffnen.</li><li>Dort <b>⚙️</b> und dann <b>„Backup exportieren“</b> tippen.</li><li>Hier <b>„Backup importieren“</b> tippen und die Datei <b>FUCHS_Boule_App_Backup.json</b> auswählen.</li></ol>',[
-      ['Backup importieren',()=>importInput.click(),true],['Klappt nicht? Kopierte Daten einfügen',()=>showPaste(()=>o.remove())],['Ohne alte Daten starten',done]]);
+      ['Backup importieren',()=>importInput.click(),true],['Ohne alte Daten starten',done]]);
     importInput.addEventListener('change',()=>{o.remove()},{once:true});
   }
   if(!TEST)setTimeout(()=>{isInstalled()?showWelcome():showInstall()},4300);

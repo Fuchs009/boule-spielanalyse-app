@@ -12,3 +12,4 @@
 - Adresse: https://spielanalyse.fuchs-boule.de (endgültig, Wunsch des Eigentümers). DNS bei Febas: `spielanalyse` CNAME `fuchs009.github.io`, TTL 3600, eingetragen am 29.12.2026. Dateien `CNAME` und `.nojekyll` nie löschen.
 - Impressum und Datenschutz stehen in `zentrale.js` (`LEGAL`). Name, Anschrift und E-Mail sind dieselben wie in Boule Arena und Mein Gehalt: bei Änderungen alle anpassen.
 - Nach jeder Veröffentlichung dem Eigentümer eine aktualisierte `Boule_Spielanalyse_Startdatei.txt` schicken (Stand, Version, offene Punkte). Sie enthält keine PIN und keinen Schlüssel und wird nicht eingecheckt.
+- Alte HTML-Datei in WhatsApp: speichert Spiele nicht dauerhaft und kann keine Dateien exportieren (geprüft am 29.12.2026). Auslesen per Hilfsdatei ging dort nicht. Notlösung: Backup-JSON (version 1) nach Bildschirmfotos bauen.
