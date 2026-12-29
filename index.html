@@ -5538,6 +5538,7 @@ body > .card:has(.historyToolbarRight){
 <div class="header">
 <div class="headerTitle">Setup</div>
 <div class="headerCenter">
+<button class="navBtn" onclick="openLineupView()" type="button">Aufstellung</button>
 <button class="navBtn" onclick="goToLiveFromSetup()" type="button">Live-Spiel</button>
 <button class="navBtn" onclick="openHistoryView()" type="button">Historie</button>
 </div>
@@ -5654,6 +5655,7 @@ body > .card:has(.historyToolbarRight){
 <div class="header">
 <div class="headerTitle">Historie</div>
 <div class="headerCenter">
+<button class="navBtn" onclick="openLineupView()" type="button">Aufstellung</button>
 <button class="setupBtn" onclick="openSetupView()" type="button">Setup</button>
 <button class="navBtn" onclick="openLiveView()" type="button">Live-Spiel</button>
 </div>
@@ -5762,21 +5764,10 @@ body > .card:has(.historyToolbarRight){
 <div class="previewBox green" id="schussPreviewGreen">80%</div>
 </div>
 </div>
-<div class="settingBlock">
-<div class="collapsibleHeader" onclick="togglePlayerListSection()">
-<div class="collapsibleTitle">Spieler hinzufügen oder entfernen</div>
-<div class="collapsibleChevron" id="playerListChevron">▾</div>
-</div>
-<div class="collapsedContent hiddenBlock" id="playerListSection">
-<div class="settingGroup" style="margin-top:10px">
-<div class="settingLabel">Neuen Spieler hinzufügen</div>
-<div class="playerListRow">
-<input id="newPlayerInput" placeholder="Name eingeben" type="text"/>
-<button class="smallAddBtn" onclick="addPlayerToList()" type="button">Hinzufügen</button>
-</div>
-</div>
-<div id="playerListWrap"></div>
-</div>
+<div class="backupBlock">
+<div class="backupTitle">Spieler hinzufügen oder entfernen</div>
+<div class="backupText">Alle Namen stehen jetzt im Spielerpool der Rubrik „Aufstellung“, auf Wunsch mit Positionen und Trainer-Notiz.</div>
+<div class="backupActions"><button class="backupBtn" onclick="forceCloseSettings(); openLineupView('pool')" type="button">Spielerpool öffnen</button></div>
 </div>
 <div class="saveAllBlock" style="margin-bottom:10px">
 <div class="saveAllTitle">Alle Spielverläufe sichern</div>
@@ -5785,7 +5776,7 @@ body > .card:has(.historyToolbarRight){
 </div>
 <div class="backupBlock">
 <div class="backupTitle">Backup und Import</div>
-<div class="backupText">Erstellt eine Sicherungsdatei deiner Historie, Spielerliste und Einstellungen oder spielt sie später wieder ein.</div>
+<div class="backupText">Erstellt eine Sicherungsdatei deiner Historie, Aufstellung, Spielerliste (mit Trainer-Notizen) und Einstellungen oder spielt sie später wieder ein.</div>
 <div class="backupActions">
 <button class="backupBtn" onclick="exportAppBackup()" type="button">Backup exportieren</button>
 <button class="backupBtn" onclick="document.getElementById('backupImportInput').click()" type="button">Backup importieren</button>
@@ -5917,7 +5908,8 @@ const state={
   thresholds:{lege:{redMax:49,yellowMax:69},schuss:{redMax:49,yellowMax:69}},
   boards:{game1:makeBoard(0),game2:makeBoard(0),game3:makeBoard(0),game4:makeBoard(0)},
   savedHistories:[],
-  playerLibrary:["Alex","Ben","Chris","Daniel","Elias","Felix"]
+  playerLibrary:["Alex","Ben","Chris","Daniel","Elias","Felix"],
+  lineup:{players:[],present:[],matches:[]}
 };
 let currentNotePlayerIndex = null;
 let historySelectedIds = [];
@@ -5927,7 +5919,6 @@ let currentNoteTargetType = 'active';
 let toastTimer = null;
 let selectedSwapInName = "";
 let selectedSwapOutName = "";
-let playerListExpanded = false;
 let pendingConflictGameKey = null;
 
 function showToast(message){
@@ -6119,32 +6110,8 @@ function syncModeUI(){
   if(swapBtn) swapBtn.style.display = (board.mode === 2 || board.mode === 3) ? "inline-flex" : "none";
 }
 
-function renderPlayerLibrary(){
-  const wrap=document.getElementById('playerListWrap');
-  if(!wrap) return;
-  if(state.playerLibrary.length===0){
-    wrap.innerHTML='<div class="modeHint">Noch keine Spieler in der Liste.</div>';
-    return;
-  }
-  // Namen niemals in JavaScript-/HTML-Attribute einfügen: Anführungszeichen,
-  // Backslashes oder importierte Sonderzeichen müssen sicher bedienbar bleiben.
-  wrap.innerHTML=state.playerLibrary.map((name,index)=>
-    `<div class="playerListRow"><div class="playerListItem">${escapeHtml(name)}</div><button class="smallDangerBtn" type="button" data-player-index="${index}">Entfernen</button></div>`
-  ).join('');
-  wrap.querySelectorAll('button[data-player-index]').forEach(button=>{
-    button.addEventListener('click',()=>{
-      const playerName=state.playerLibrary[Number(button.dataset.playerIndex)];
-      if(typeof playerName==='string') removePlayerFromList(playerName);
-    });
-  });
-}
-function togglePlayerListSection(){
-  playerListExpanded = !playerListExpanded;
-  const section = document.getElementById('playerListSection');
-  const chev = document.getElementById('playerListChevron');
-  if(section) section.classList.toggle('hiddenBlock', !playerListExpanded);
-  if(chev) chev.textContent = playerListExpanded ? '▴' : '▾';
-}
+// Die Namensliste ist der Spielerpool, siehe aufstellung.js.
+function renderPlayerLibrary(){ window.FuchsLineup?.refresh(); }
 
 
 function syncSetupUI(){
@@ -6203,21 +6170,6 @@ function selectPlayerFromLibrary(gameKey,index,value){
   state.boards[gameKey].players[index].name=value;
   render();
   savePersistentData();
-}
-function addPlayerToList(){
-  const input=document.getElementById('newPlayerInput'); const value=(input.value||'').trim();
-  if(!value){ showToast('Bitte einen Namen eingeben.'); return; }
-  if(state.playerLibrary.some(n=>n.toLowerCase()===value.toLowerCase())){ showToast('Dieser Name ist schon vorhanden.'); return; }
-  state.playerLibrary.push(value); input.value=''; syncSetupUI(); savePersistentData(); showToast('Spieler wurde hinzugefügt.');
-}
-function removePlayerFromList(name){
-  // Die Spielerliste ist nur ein Auswahlkatalog. Bereits erfasste Aktionen,
-  // Namen und Notizen in laufenden Spielen dürfen dadurch nie umetikettiert werden.
-  state.playerLibrary=state.playerLibrary.filter(n=>n!==name);
-  updateSelectionCount();
-  syncSetupUI(); render();
-  savePersistentData();
-  showToast('Spieler aus der Liste entfernt; laufende Spiele bleiben unverändert.');
 }
 function clearCurrentBoard(){
   const board = (typeof currentBoard === "function") ? currentBoard() : null;
@@ -6330,14 +6282,15 @@ function clearAllBoards(){
 function deleteSavedHistory(id){ state.savedHistories=state.savedHistories.filter(entry=>entry.id!==id); renderHistory(); savePersistentData(); showToast('Spielverlauf wurde gelöscht.'); }
 
 function openHistoryView(){
-  collapseAllHistories(); document.getElementById('setupView').classList.add('hidden'); document.getElementById('liveView').classList.add('hidden'); document.getElementById('historyView').classList.remove('hidden'); renderHistory(); savePersistentData(); }
+  hideLineupView();  collapseAllHistories(); document.getElementById('setupView').classList.add('hidden'); document.getElementById('liveView').classList.add('hidden'); document.getElementById('historyView').classList.remove('hidden'); renderHistory(); savePersistentData(); }
 function openLiveView(){
   const board = currentBoard();
   if(!isGameInitialized(board)){
     showToast('Bitte Spiel zuerst im Setup eröffnen.');
     return;
-  } document.getElementById('historyView').classList.add('hidden'); document.getElementById('setupView').classList.add('hidden'); document.getElementById('liveView').classList.remove('hidden'); syncModeUI(); render(); savePersistentData(); }
-function openSetupView(){ document.getElementById('historyView').classList.add('hidden'); document.getElementById('liveView').classList.add('hidden'); document.getElementById('setupView').classList.remove('hidden'); syncSetupUI(); savePersistentData(); }
+  } hideLineupView(); document.getElementById('historyView').classList.add('hidden'); document.getElementById('setupView').classList.add('hidden'); document.getElementById('liveView').classList.remove('hidden'); syncModeUI(); render(); savePersistentData(); }
+function hideLineupView(){ document.getElementById('lineupView')?.classList.add('hidden'); }
+function openSetupView(){ hideLineupView(); document.getElementById('historyView').classList.add('hidden'); document.getElementById('liveView').classList.add('hidden'); document.getElementById('setupView').classList.remove('hidden'); syncSetupUI(); savePersistentData(); }
 function toggleHistoryEntry(id){ const entry=state.savedHistories.find(e=>e.id===id); if(!entry) return; entry.expanded=!entry.expanded; renderHistory(); savePersistentData(); }
 
 
@@ -7590,12 +7543,15 @@ function serializeAppState(){
     thresholds: state.thresholds,
     savedHistories: state.savedHistories,
     playerLibrary: state.playerLibrary,
+    // Seit 1.2.0, zusätzlich zum unveränderten Format: Spielerpool, Anwesenheit und Aufstellungen.
+    lineup: state.lineup,
     // V6: Unterbrechungsmarkierung gehört zur bestehenden sicheren Spielstand-Sicherung.
     resumeInfo: state.fuchsResumeInfo && typeof state.fuchsResumeInfo === 'object'
       ? {...state.fuchsResumeInfo} : null,
     selectedGameKey: (document.getElementById('gameSelect')?.value || 'game1'),
     lastView: !document.getElementById('liveView')?.classList.contains('hidden') ? 'live'
-      : !document.getElementById('historyView')?.classList.contains('hidden') ? 'history' : 'setup',
+      : !document.getElementById('historyView')?.classList.contains('hidden') ? 'history'
+      : document.getElementById('lineupView')?.classList.contains('hidden') === false ? 'lineup' : 'setup',
     boards: Object.fromEntries(Object.entries(state.boards).map(function(pair){
       const key = pair[0], board = pair[1];
       return [key, {
@@ -7684,6 +7640,87 @@ function sanitizeHistories(list){
 }
 const sanitizeNames = list => [...new Set(list.filter(n => typeof n === 'string' && n.trim()))];
 
+/* ---------- Spielerpool und Aufstellung ----------
+   Der Pool ist die einzige Spielerliste. state.playerLibrary enthält immer dessen Anzeigenamen,
+   damit Setup, Spielerwechsel, Backups und ältere Versionen unverändert weiterarbeiten. */
+const LINEUP_ROLES = ['Leger','Milieu','Schießer'];
+const LINEUP_SIZES = {'Tête':[1,1],'Doublette':[2,2],'Triplette':[3,3],'Mischmasch':[2,3]};
+const nameKey = n => String(n ?? '').trim().toLowerCase();
+const playerNick = p => (p.nickname || (p.first + ' ' + p.last)).trim();
+function sanitizePoolPlayer(p){
+  const s = v => String(v ?? '').trim();
+  const q = {id:Number(p.id), first:s(p.first), last:s(p.last), nickname:s(p.nickname), note:s(p.note).slice(0,200),
+    roles:LINEUP_ROLES.filter(r => Array.isArray(p.roles) && p.roles.includes(r))};
+  return playerNick(q) ? q : null;
+}
+function sanitizeLineup(raw){
+  const obj = v => !!v && typeof v === 'object' && !Array.isArray(v), arr = v => Array.isArray(v) ? v : [];
+  const players = [], ids = new Set(), names = new Set();
+  arr(raw?.players).filter(obj).forEach(p => {
+    const q = sanitizePoolPlayer(p);
+    if(!q || !Number.isSafeInteger(q.id) || q.id <= 0 || ids.has(q.id) || names.has(playerNick(q))) return;
+    ids.add(q.id); names.add(playerNick(q)); players.push(q);
+  });
+  const present = [...new Set(arr(raw?.present).filter(id => ids.has(id)))], used = new Set(), matchIds = new Set();
+  const matches = arr(raw?.matches).filter(m => obj(m) && Object.hasOwn(LINEUP_SIZES, m.type) && Number.isSafeInteger(m.id) && m.id > 0 && !matchIds.has(m.id) && matchIds.add(m.id)).map(m => ({
+    id:m.id, type:m.type, completed:!!m.completed, manual:[0,1].map(i => !!arr(m.manual)[i]),
+    sent:/^game[1-4]$/.test(m.sent) ? m.sent : '', changed:!!m.changed,
+    teams:LINEUP_SIZES[m.type].map((size,ti) => Array.from({length:size}, (_,i) => {
+      const id = arr(arr(m.teams)[ti])[i];
+      return present.includes(id) && !used.has(id) && used.add(id) ? id : null;
+    }))
+  }));
+  return {players, present, matches};
+}
+const nextPoolId = players => players.reduce((max,p) => Math.max(max, p.id), 0) + 1;
+// Pool und Namensliste abgleichen: fehlende Namen kommen in den Pool, mit onlyNames gilt genau die Namensliste.
+function setLineup(lineup, names, onlyNames){
+  const wanted = new Set(names.map(n => n.trim()));
+  if(onlyNames){
+    const old = new Map(lineup.players.map(p => [playerNick(p), p]));
+    lineup.players = [...wanted].map(n => old.get(n)).filter(Boolean);
+  }
+  const known = new Set(lineup.players.map(playerNick));
+  wanted.forEach(n => { if(!known.has(n)) lineup.players.push({id:nextPoolId(state.lineup.players.concat(lineup.players)), first:n, last:'', nickname:n, note:'', roles:[]}); });
+  if(onlyNames){ const order = [...wanted]; lineup.players.sort((a,b) => order.indexOf(playerNick(a)) - order.indexOf(playerNick(b))); }
+  state.lineup = sanitizeLineup(lineup);
+  state.playerLibrary = state.lineup.players.map(playerNick);
+}
+// Ergänzt fremde Spieler: Gleiche Person behält ihre Angaben, nur Leeres wird aufgefüllt.
+function mergePool(own, incoming){
+  const result = own.map(p => ({...p})), full = p => p.last ? nameKey(p.first + ' ' + p.last) : '';
+  const matched = new Set(), pairs = new Map();
+  const pair = test => incoming.forEach(p => {
+    if(pairs.has(p)) return;
+    const mine = result.find(o => !matched.has(o) && test(o,p));
+    if(mine){ pairs.set(p, mine); matched.add(mine); }
+  });
+  pair((o,p) => full(p) && full(o) === full(p));
+  // Gleicher Spitzname, aber zwei verschiedene volle Namen: Das sind zwei Personen.
+  pair((o,p) => nameKey(playerNick(o)) === nameKey(playerNick(p)) && !(full(o) && full(p)));
+  const taken = new Set(result.map(p => nameKey(playerNick(p))));
+  let added = 0, renamed = 0;
+  incoming.forEach(p => {
+    const mine = pairs.get(p);
+    if(mine){
+      // Nur aus einem Namen entstandene Einträge bekommen den vollen Namen, der Anzeigename bleibt.
+      if(!mine.last && p.last){ mine.nickname = playerNick(mine); mine.first = p.first; mine.last = p.last; }
+      if(!mine.note) mine.note = p.note;
+      if(!mine.roles.length) mine.roles = p.roles;
+      return;
+    }
+    const q = {...p, id:nextPoolId(result)};
+    if(taken.has(nameKey(playerNick(q)))){
+      renamed++;
+      const base = (q.first + ' ' + q.last).trim(); let n = 1;
+      q.nickname = base;
+      while(taken.has(nameKey(q.nickname))) q.nickname = base + ' ' + (++n);
+    }
+    taken.add(nameKey(playerNick(q))); result.push(q); added++;
+  });
+  return {result, added, renamed};
+}
+
 let restoredView = 'setup';
 let restoredGameKey = 'game1';
 function applyPersistedState(data){
@@ -7733,7 +7770,7 @@ function applyPersistedState(data){
     });
   }
   restoredGameKey = knownGameKeys.includes(data.selectedGameKey) ? data.selectedGameKey : 'game1';
-  restoredView = ['setup','live','history'].includes(data.lastView) ? data.lastView : 'setup';
+  restoredView = ['setup','live','history','lineup'].includes(data.lastView) ? data.lastView : 'setup';
 
   if(data.thresholds && data.thresholds.lege && data.thresholds.schuss){
     state.thresholds = {
@@ -7744,6 +7781,8 @@ function applyPersistedState(data){
   if(Array.isArray(data.playerLibrary)){
     state.playerLibrary = sanitizeNames(data.playerLibrary);
   }
+  // Ohne „lineup“ (Stand oder Backup vor 1.2.0) bleiben Angaben zu gleichnamigen Spielern erhalten.
+  if(data.lineup || Array.isArray(data.playerLibrary)) setLineup(sanitizeLineup(data.lineup || state.lineup), state.playerLibrary, !data.lineup);
   if(Array.isArray(data.savedHistories)){
     // Altarchiv bleibt unberührt; auch neue Teamfelder dürfen bei Import/Neustart nicht verloren gehen.
     state.savedHistories = sanitizeHistories(data.savedHistories);
@@ -7846,11 +7885,13 @@ function runImport(data, mode){
   try{
     if(mode === 'merge'){
       const merged = mergeHistories(state.savedHistories, sanitizeHistories(data.savedHistories));
-      const known = new Set(state.playerLibrary.map(n => n.trim().toLowerCase()));
-      const names = sanitizeNames(data.playerLibrary).filter(n => { const k = n.trim().toLowerCase(); return !known.has(k) && known.add(k); });
+      const names = sanitizeNames(data.playerLibrary), theirs = sanitizeLineup(data.lineup).players;
+      const inPool = new Set(theirs.map(p => nameKey(playerNick(p))));
+      names.forEach(n => { if(!inPool.has(nameKey(n)) && inPool.add(nameKey(n))) theirs.push({id:0, first:n.trim(), last:'', nickname:n.trim(), note:'', roles:[]}); });
+      const pool = mergePool(state.lineup.players, theirs);
       state.savedHistories = merged.result;
-      state.playerLibrary = state.playerLibrary.concat(names);
-      message = 'Zusammengeführt: ' + merged.added + (merged.added === 1 ? ' neues Spiel' : ' neue Spiele') + ' und ' + names.length + (names.length === 1 ? ' neuer Name' : ' neue Namen') + '.';
+      setLineup({...state.lineup, players:pool.result}, []);
+      message = 'Zusammengeführt: ' + merged.added + (merged.added === 1 ? ' neues Spiel' : ' neue Spiele') + ' und ' + pool.added + (pool.added === 1 ? ' neuer Name' : ' neue Namen') + '.';
     } else {
       applyPersistedState(data);
       setCurrentGameOnAllSelectors(restoredGameKey);
@@ -7886,13 +7927,13 @@ function importAppBackup(event){
       const histories = sanitizeHistories(data.savedHistories), names = sanitizeNames(data.playerLibrary);
       const skipped = data.savedHistories.length - histories.length;
       const made = data.savedAt ? new Date(data.savedAt) : null;
-      const hasGames = state.savedHistories.length > 0 || anyBoardHasData();
+      const hasGames = state.savedHistories.length > 0 || anyBoardHasData() || state.lineup.matches.length > 0 || state.lineup.players.some(p => p.last || p.note || p.roles.length);
       const cancel = ['Abbrechen', close => { close(); showToast('Import abgebrochen – vorhandene Daten bleiben erhalten.'); }];
       window.FuchsPWA.dialog('Backup importieren',
         '<p><b>In der Datei' + (made && !isNaN(made) ? ' vom ' + made.toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}) : '') + ':</b><br>' + backupSummary(histories, names) +
         (skipped ? '<br>' + skipped + (skipped === 1 ? ' beschädigter Eintrag wird' : ' beschädigte Einträge werden') + ' ausgelassen.' : '') + '</p>' +
         '<p><b>Auf diesem Gerät:</b><br>' + backupSummary(state.savedHistories, state.playerLibrary) + '</p>' +
-        (hasGames ? '<p><b>Zusammenführen</b> behält alles auf diesem Gerät und ergänzt fehlende Spiele und Namen. Laufende Spiele aus der Datei kommen nicht mit.</p>' : '') +
+        (hasGames ? '<p><b>Zusammenführen</b> behält alles auf diesem Gerät und ergänzt fehlende Spiele, Namen, Positionen und Trainer-Notizen. Laufende Spiele und geplante Aufstellungen aus der Datei kommen nicht mit.</p>' : '') +
         '<p><b>Alles ersetzen</b> übernimmt genau den Stand der Datei. Was jetzt auf diesem Gerät ist, geht dabei verloren.</p>',
         hasGames
           ? [['Zusammenführen', close => { close(); runImport(data, 'merge'); }, true], ['Alles ersetzen', close => { close(); runImport(data, 'replace'); }], cancel]
@@ -7913,6 +7954,7 @@ function startApp(){
   restoredView = 'setup';
   restoredGameKey = 'game1';
   loadPersistentData();
+  if(!state.lineup.players.length && state.playerLibrary.length) setLineup(state.lineup, state.playerLibrary);
   const startupView = restoredView;
   setCurrentGameOnAllSelectors(restoredGameKey);
   syncSetupUI();
@@ -7928,6 +7970,7 @@ function startApp(){
       document.getElementById('splash').style.display='none';
       if(startupView === 'live' && isGameInitialized(currentBoard())) openLiveView();
       else if(startupView === 'history') openHistoryView();
+      else if(startupView === 'lineup') openLineupView();
       else openSetupView();
     },500);
   },3500);
@@ -12409,6 +12452,7 @@ function clearAllData(){
 </style>
 <script src="./pwa.js"></script>
 <script src="./extras.js"></script>
+<script src="./aufstellung.js"></script>
 <script src="./zentrale.js"></script>
 </body>
 </html>

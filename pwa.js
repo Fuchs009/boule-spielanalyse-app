@@ -10,7 +10,7 @@
   const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const flag={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k){try{localStorage.setItem(k,'1')}catch(e){}}};
   const TEST=location.pathname.endsWith('/test/');
-  let installEvent=null, registration=null, reloadWanted=false;
+  let shareFile=()=>false, installEvent=null, registration=null, reloadWanted=false;
 
   const css=document.createElement('style');
   css.textContent=`
@@ -75,6 +75,7 @@
         ['Schließen',close=>close()]]);
       return true;
     };
+    shareFile=offer;
     const nativeClick=HTMLAnchorElement.prototype.click;
     HTMLAnchorElement.prototype.click=function(){
       if(this.download&&this.href.startsWith('data:image/png;base64,')){
@@ -124,5 +125,5 @@
   install.onclick=showInstall;update.onclick=checkUpdate;
   if(isInstalled())install.remove();
   importInput.closest('.backupBlock').after(block);
-  window.FuchsPWA={version:APP_VERSION,test:TEST,dialog,isInstalled,isIOS,isAndroid,checkUpdate};
+  window.FuchsPWA={version:APP_VERSION,shareFile,test:TEST,dialog,isInstalled,isIOS,isAndroid,checkUpdate};
 })();

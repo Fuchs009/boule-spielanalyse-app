@@ -18,3 +18,6 @@
 - Speichern (`savePersistentData`): Hat ein anderes Fenster inzwischen gespeichert, wird dessen Stand übernommen statt überschrieben. Importierte Einträge laufen immer durch `sanitizeHistories`.
 - `extras.js`: Spielerstatistik und Backup-Erinnerung. Neue Dateien immer auch in `index.html`, `sw.js` (`FILES`) und `tools/testdatei.py` eintragen.
 - Eigene PIN in der Zentrale liegt nur auf dem Gerät. Zurücksetzen über eine beliebige gültig unterschriebene `.bau`-Datei.
+- `aufstellung.js`: Rubrik „Aufstellung“ (Heute da, Mannschaften, Spielerpool, Übernahme ins Setup). Daten in `state.lineup`, Datenkern (`sanitizeLineup`, `setLineup`, `mergePool`) in `index.html`. Gespeichert als zusätzliches Feld `lineup`, das Backup-Format bleibt version 1.
+- Der Spielerpool ist die einzige Spielerliste. `state.playerLibrary` wird immer daraus erzeugt und muss im Backup bleiben (ältere Versionen lesen es). Anzeigenamen sind eindeutig, weil die Statistik nur nach Namen zählt.
+- Die Spielerdaten-Datei (`app: FUCHS_Boule-Spielerpool`, version 1) stammt aus der früheren einzelnen Mannschaftsaufstellung und muss lesbar bleiben.
