@@ -7,7 +7,7 @@
   const OWNER_N='ce1d8253cb51f141692e15415969a6af9838b1cae6db5b4b3ccf0a8f1ea90641f3a1f1f516bcf7efac842afec2ed892ce5943c85bf80b25315341bc241dabc50ffc2c225be63a81da332afbaa5e914690f12d1880288c40af3613340f69f6d42bf670299d8ff2160a359d2615489e709d8f4ec5e4ae62d64b77750927b4e73e67a334217a9a48bcfb933586c07ef8da51d5f34d17368854966bf45a315e15ab96d0947fdce9fffa2d8cc5ada51b98ec5b5262c87954b5e2b386c846881e918b9a194d1307b89912878a4097af34e67c993df8c3e884941a9eb3380cf5bbc174f95f8afd6dbb8887928dcbcd227c0dbd1e89545d98258abaa36d45c6433d595d7';
   const ROOT=new URL(test?'../':'./',location.href.split(/[?#]/)[0]).href;
   const TEST_CACHE='boule-spielanalyse_test',TEST_META='fuchs_boule_test_meta_v1',TEST_DATA='fuchs_boule_app_test_v1';
-  const NEU=[['🖼️','Info-Seiten mit Schaubildern','Auf jeder Seite und jetzt auch in den Einstellungen.'],['🛟','Schutz vor Datenverlust','Rückfrage vor dem Löschen laufender Spiele. Zwei offene Fenster überschreiben sich nicht mehr gegenseitig.'],['💾','Backup mit Datum','Der Dateiname enthält Datum und Uhrzeit. Vor dem Import siehst du, was in der Datei steckt. Beschädigte Dateien legen die App nicht mehr lahm.'],['🔎','Filter „Modus“ repariert','Die Historie blendete dabei passende Spiele aus.'],['🦊','Fuchs-Zentrale erklärt','Jeder Bereich sagt, wofür er da ist und wie es geht.']];
+  const NEU=[['📊','Spielerstatistik','In der Historie: alle Spieler im Vergleich, Bilanz und Entwicklung als Kurve.'],['🤝','Backups zusammenführen','Zwei Handys können ihre gesicherten Spiele austauschen, nichts geht verloren.'],['⏰','Backup-Erinnerung','Meldet sich, wenn neue Spiele 14 Tage lang nicht gesichert wurden.'],['↶','Zurücknehmen','Letzte Kugel und letzter Wechsel mit einem Tipp.'],['📤','Statuskarte','Fürs ganze Spiel ohne leere Fläche und mit Mannschaften.'],['🔑','Eigene PIN','In der Fuchs-Zentrale kannst du eine längere PIN festlegen.'],['🖼️','Info-Seiten mit Schaubildern','Auf jeder Seite und jetzt auch in den Einstellungen.'],['🛟','Schutz vor Datenverlust','Rückfrage vor dem Löschen laufender Spiele. Zwei offene Fenster überschreiben sich nicht mehr gegenseitig.'],['💾','Backup mit Datum','Der Dateiname enthält Datum und Uhrzeit. Vor dem Import siehst du, was in der Datei steckt. Beschädigte Dateien legen die App nicht mehr lahm.'],['🔎','Filter „Modus“ repariert','Die Historie blendete dabei passende Spiele aus.'],['🦊','Fuchs-Zentrale erklärt','Jeder Bereich sagt, wofür er da ist und wie es geht.']];
   const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
   const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
   const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -73,27 +73,29 @@
     bild('Nach jeder Kugel eine Taste',`<div class="tasten"><b>Lege</b><span class="g">An Eins</span><span class="y">Gut</span><span class="r">Schlecht</span><b>Schuss</b><span class="g">Carreau</span><span class="y">Treffer</span><span class="r">Loch</span><b></b><div>✅ gelungen</div><div>✅ gelungen</div><div>❌ Fehler</div></div>`)+
     bild('So entsteht die Quote',chips([['g','L'],['y','L'],['r','S'],['g','S']],'<em>3 von 4 gelungen =</em><b>75 %</b>'),'<b>L</b> ist eine Legekugel, <b>S</b> ein Schuss. Grün: An Eins oder Carreau. Gelb: Gut oder Treffer. Rot: Schlecht oder Loch.')+
     bild('Was die Farben der Kreise bedeuten',ampeln(),'Das sind deine jetzigen Grenzen. Du änderst sie unter ⚙️. Für den Kreis „Gesamt“ gelten die Grenzen vom Legen.')+
-    bild('Falsch getippt?',weg([['▾','Weitere Informationen'],['👆','Kreis 1 Sekunde halten'],['🗑️','auf die Mülltonne ziehen']]))+
+    bild('Falsch getippt?',weg([['↶','Letzte Kugel zurück'],['✅','weg ist sie']],true)+'<p class="unter">War es eine frühere Kugel, dann so:</p>'+weg([['▾','Weitere Informationen'],['👆','Kreis 1 Sekunde halten'],['🗑️','auf die Mülltonne ziehen']]))+
     bild('Kleine Schilder erklärt','<div class="liste"><span class="marke g">Auto ✓</span><span>Der laufende Stand ist auf dem Gerät gespeichert, aber noch nicht in der Historie.</span><span class="marke" style="background:#e2e8f0">Bereit</span><span>Noch keine Kugel erfasst.</span><span class="marke r">Fehler!</span><span>Speichern hat nicht geklappt. App offen lassen und ein Backup machen.</span><span class="marke y">besser<br>stabil<br>schwächer</span><span>Vergleicht die letzten Kugeln: Bei sechs Kugeln die neuesten drei mit den drei davor. Unter vier Kugeln steht immer „stabil“.</span></div>')+
     punkte([
     ['📝','Notiz zum Spieler','Bis zu 300 Zeichen. Sie steht später auch in der Historie und auf der Statuskarte.'],
     ['✌️','Kugel markieren','Tippe einen Kreis im Verlauf zweimal an, um ihn hervorzuheben. Ein Tipp auf „Verlauf“ hebt das wieder auf.'],
-    ['🔁','Spielerwechsel','Geht, sobald die erste Kugel oder Notiz erfasst ist, nicht beim Tête. Die Werte des ausgewechselten Spielers bleiben erhalten. Er kann in diesem Spiel nicht zurückkommen.'],
+    ['🔁','Spielerwechsel','Geht, sobald die erste Kugel oder Notiz erfasst ist, nicht beim Tête. Die Werte des ausgewechselten Spielers bleiben erhalten. Er kann in diesem Spiel nicht zurückkommen. Vertippt? „Letzten Wechsel zurücknehmen“ geht, solange der Neue noch keine Kugel und keine Notiz hat.'],
     ['💾','Spiel sichern','Schließt das Spiel ab und legt es in die Historie, auf Wunsch mit Ergebnis bis 13 Punkte.'],
     ['🗑️','Spiel löschen','Verwirft das laufende Spiel nach einer Rückfrage. Es kommt nicht in die Historie.'],
     ['⏸️','Unterbrochen?','Anruf oder App geschlossen: Beim Zurückkommen fragt die App, ob du weitermachen willst.']])],
    history:['So funktioniert die Historie',()=>
     bild('Eine Karte in der Historie','<div class="karte"><div><span class="nr">1</span> ☐<br><br><span class="nr">2</span> ⭐</div><div><b>Pokalspiel in Musterstadt – Doublette</b><br>01.05.2026, 15:30<br><br><span class="nr">3</span> M1 <b style="color:#166534">13</b> : M2 <b style="color:#991b1b">8</b></div><div><span class="nr">4</span> Details<br><br><span class="nr">5</span> löschen<br><br><span class="nr">6</span> Teilen</div></div>','<span class="nr">1</span> auswählen · <span class="nr">2</span> Favorit · <span class="nr">3</span> Ergebnis: Mannschaft 1 gegen Mannschaft 2, Sieger grün · <span class="nr">4</span> Auswertung öffnen · <span class="nr">5</span> löschen mit Rückfrage · <span class="nr">6</span> Statuskarte für einen Spieler')+
     bild('So findest du ein Spiel',weg([['📚','alle Spiele'],['🔎','Filter setzen'],['✅','nur passende Spiele']],true),'Filter wirken zusammen: Modus, Spielart, Spieler, Ort, Von, Bis, Ergebnis und Favoriten. Wählst du mehrere Spieler, müssen alle im selben Spiel dabei gewesen sein. Gewonnen und Verloren gelten aus Sicht von Mannschaft 1.')+
+    bild('Spielerstatistik','<div class="liste"><span class="marke" style="background:#eff6ff;color:#1d4ed8">📊</span><span>Vergleicht alle Spieler. Tippe auf einen Namen für Bilanz, Quoten und Kurve.</span></div><svg viewBox="0 0 300 92" width="100%" role="img" aria-label="Beispiel einer Kurve" style="margin-top:8px"><path d="M10 82H290M10 46H290M10 10H290" stroke="#e2e8f0"/><polyline points="20,58 105,44 190,36 275,20" fill="none" stroke="#2563eb" stroke-width="2"/><polyline points="20,74 105,60 190,66 275,50" fill="none" stroke="#ea580c" stroke-width="2"/></svg><div>Beispiel: <b style="color:#1d4ed8">●</b> Legen <b style="color:#ea580c">■</b> Schießen, links ältere Spiele, rechts neuere</div>','Sie zählt alle gesicherten Spiele, unabhängig von den Filtern. Tippe in die Kurve, um ein einzelnes Spiel zu sehen.')+
     bild('So teilst du ein Ergebnis',weg([['📤','Teilen'],['👤','Spieler wählen'],['🖼️','Bild entsteht'],['💬','ver&shy;schicken']],true),'Auf dem iPhone öffnet sich das Teilen-Fenster. Sonst liegt das Bild bei den Downloads.')+
     punkte([
     ['☑️','Mehrere auf einmal','Haken setzen, dann „Alle Gewählten löschen“. „Statuskarte teilen“ geht mit genau einem Spiel und zeigt alle Spieler.'],
     ['🗑️','Gelöscht ist gelöscht','Gelöschte Spiele kommen nur über ein Backup zurück.']])],
    settings:['So funktionieren die Einstellungen',()=>
     backupBild()+
-    bild('Was beim Import passiert',weg([['📄','Datei wählen'],['👀','Inhalt prüfen'],['⚠️','ersetzt alles hier'],['✅','fertig']],true),'Der Import fügt nichts hinzu, er <b>ersetzt</b> den Stand auf diesem Gerät. Hast du hier neue Spiele, mach vorher ein Backup.')+
+    bild('Was beim Import passiert',weg([['📄','Datei wählen'],['👀','Inhalt prüfen'],['🤔','Art wählen'],['✅','fertig']],true)+'<div class="liste" style="margin-top:12px"><span class="marke g">Zusammen&shy;führen</span><span>📱 + 📄 Alles hier bleibt, fehlende Spiele und Namen kommen dazu. Doppelte werden erkannt.</span><span class="marke r">Alles ersetzen</span><span>📄 statt 📱 Es gilt nur noch der Stand der Datei.</span></div>','<b>Zwei Handys abgleichen:</b> Auf beiden ein Backup machen, austauschen und jeweils „Zusammenführen“. Laufende Spiele und Farbgrenzen kommen dabei nicht mit, sichere laufende Spiele also vorher.')+
     bild('Farbgrenzen',ampeln(),'Mit den Reglern „Rot bis“ und „Gelb bis“ legst du fest, ab wann ein Wert gelb oder grün wird, getrennt für Legen und Schießen.')+
     punkte([
+    ['⏰','Backup-Erinnerung','Unter „Backup und Import“ steht, wann du zuletzt gesichert hast. Sind neue Spiele 14 Tage lang nicht gesichert, meldet sich die App nach dem Start.'],
     ['👥','Spieler hinzufügen oder entfernen','Diese Namen stehen im Setup zur Auswahl. Entfernst du einen Namen, bleiben laufende und gesicherte Spiele unverändert.'],
     ['📥','Alle Spielverläufe sichern','Legt den jetzigen Stand von Spiel 1 bis 4 in die Historie. Die Spiele laufen dabei weiter.'],
     ['📲','App installieren','Danach startest du die App über das Fuchs-Symbol, auch ohne Internet.'],
@@ -147,20 +149,48 @@
     if(step===6){step=0;askPin()}
   }
 
-  /* ---------- PIN: nur die Prüfsumme steht hier ---------- */
+  /* ---------- PIN: nur die Prüfsumme steht hier ----------
+     Eine eigene, längere PIN liegt nur als gesalzene Prüfsumme auf dem Gerät und ersetzt dort die Standard-PIN. */
+  const OWN_PIN='fuchs_boule_zentrale_pin_v1';
+  const slowHash=async(pin,salt)=>hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:310000,salt:Uint8Array.from(salt.match(/../g),x=>parseInt(x,16))},await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']),256));
+  const ownPin=()=>{const o=read(OWN_PIN);return o?.salt&&o?.hash?o:null};
+  const pinOk=async pin=>{const o=ownPin();return o?await slowHash(pin,o.salt)===o.hash:await sha(pin)===FOX_PIN_SHA256};
+  function setPin(){
+    const o=dialog('Eigene PIN festlegen','<form><p>Mindestens 6 Ziffern, höchstens 12. Sie gilt nur auf diesem Gerät. Die bisherige PIN geht hier dann nicht mehr.</p><p><label for="pinA">Neue PIN</label></p><input class="pin" id="pinA" type="password" inputmode="numeric" maxlength="12" autocomplete="off"/><p style="margin-top:10px"><label for="pinB">Noch einmal</label></p><input class="pin" id="pinB" type="password" inputmode="numeric" maxlength="12" autocomplete="off"/><p role="status" style="margin-top:10px"></p><button class="pwaBtn main" type="submit">PIN speichern</button></form>',[['Abbrechen',close=>{close();openCentre()}]]);
+    const [a,b]=o.querySelectorAll('input'),status=o.querySelector('[role=status]');a.focus();
+    o.querySelector('form').onsubmit=async e=>{
+      e.preventDefault();
+      if(!/^[0-9]{6,12}$/.test(a.value)){status.textContent='Bitte 6 bis 12 Ziffern eingeben.';return}
+      if(a.value!==b.value){status.textContent='Die beiden Eingaben sind verschieden.';return}
+      const salt=hex(crypto.getRandomValues(new Uint8Array(16)));
+      try{localStorage.setItem(OWN_PIN,JSON.stringify({salt,hash:await slowHash(a.value,salt)}))}catch(err){status.textContent='Die PIN konnte nicht gespeichert werden.';return}
+      o.remove();openCentre();showToast('Eigene PIN gespeichert.');
+    };
+  }
+  // Vergessen: Eine Testdatei mit gültiger Unterschrift hat nur der Eigentümer.
+  async function resetPin(file){
+    let p;try{p=JSON.parse(await file.text())}catch(e){throw Error('Die Datei ist nicht lesbar.')}
+    await verifyPackage(p,true);
+    localStorage.removeItem(OWN_PIN);setGuard({fails:0,until:0});
+  }
   let memGuard=null;
   const guard=()=>{const g=memGuard||read(GUARD_KEY)||{fails:0,until:0};return g.until&&g.until<=Date.now()?{fails:0,until:0}:g};
   const setGuard=g=>{memGuard=g;store(GUARD_KEY,g)};
   function askPin(){
-    const o=dialog('Geschützter Bereich','<form><p><label for="foxPin">Bitte gib die PIN ein.</label></p><input class="pin" id="foxPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"/><p role="status" style="margin-top:10px"></p><button class="pwaBtn main" type="submit">Bestätigen</button></form>',[['Abbrechen',close=>close()]]);
-    const input=o.querySelector('input'),status=o.querySelector('[role=status]');
+    const o=dialog('Geschützter Bereich','<form><p><label for="foxPin">Bitte gib die PIN ein.</label></p><input class="pin" id="foxPin" type="password" inputmode="numeric" maxlength="12" autocomplete="off"/><p role="status" style="margin-top:10px"></p><button class="pwaBtn main" type="submit">Bestätigen</button></form>'+(ownPin()?'<button class="pwaBtn" data-vergessen type="button">PIN vergessen?</button><input type="file" hidden/>':''),[['Abbrechen',close=>close()]]);
+    const input=o.querySelector('input'),status=o.querySelector('[role=status]'),vergessen=o.querySelector('[data-vergessen]');
+    if(vergessen){
+      const datei=o.querySelector('input[type=file]');
+      vergessen.onclick=()=>{if(confirm('Wähle eine beliebige Testdatei (.bau), die du von Claude bekommen hast. Sie beweist, dass du der Eigentümer bist. Danach gilt wieder die Standard-PIN.'))datei.click()};
+      datei.onchange=async()=>{if(!datei.files[0])return;try{await resetPin(datei.files[0]);o.remove();askPin();showToast('Es gilt wieder die Standard-PIN.')}catch(e){alert(e.message)}finally{datei.value=''}};
+    }
     const locked=()=>{const s=Math.ceil((guard().until-Date.now())/1000);if(s>0){status.textContent='Zu viele falsche Eingaben. Bitte warte '+s+' Sekunden.';return true}return false};
     locked();input.focus();
     o.querySelector('form').onsubmit=async e=>{
       e.preventDefault();const pin=input.value;input.value='';
       if(locked())return;
-      if(!/^[0-9]{1,8}$/.test(pin)){status.textContent='Bitte eine gültige PIN eingeben.';return}
-      if(await sha(pin)===FOX_PIN_SHA256){setGuard({fails:0,until:0});o.remove();openCentre();return}
+      if(!/^[0-9]{1,12}$/.test(pin)){status.textContent='Bitte eine gültige PIN eingeben.';return}
+      if(await pinOk(pin)){setGuard({fails:0,until:0});o.remove();openCentre();return}
       const fails=guard().fails+1;
       setGuard(fails>=MAX_TRIES?{fails:0,until:Date.now()+COOLDOWN}:{fails,until:0});
       if(!locked())status.textContent='PIN falsch. Noch '+(MAX_TRIES-fails)+(MAX_TRIES-fails===1?' Versuch.':' Versuche.');
@@ -168,9 +198,9 @@
   }
 
   /* ---------- Test-Zentrale ---------- */
-  async function verifyPackage(p){
+  async function verifyPackage(p,anyVersion){
     if(p?.format!=='boule-spielanalyse-test'||p.protocol!==1)throw Error('Das ist keine Testdatei für diese App.');
-    if(p.baseVersion!==version)throw Error('Die Testdatei passt zu Version '+p.baseVersion+', installiert ist '+version+'.');
+    if(!anyVersion&&p.baseVersion!==version)throw Error('Die Testdatei passt zu Version '+p.baseVersion+', installiert ist '+version+'.');
     if(![p.id,p.created,p.changes,p.html,p.sha256,p.signature].every(x=>typeof x==='string')||p.html.length>12e6)throw Error('Testdatei ist unvollständig.');
     if(await sha(p.html)!==p.sha256)throw Error('Prüfsumme falsch. Die Testdatei wurde verändert.');
     const b64=s=>s.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -190,7 +220,7 @@
     await (await caches.open(TEST_CACHE)).put(ROOT+'test/',new Response(p.html,{headers:{'Content-Type':'text/html; charset=utf-8'}}));
     store(TEST_META,{id:p.id,changes:p.changes,base:p.baseVersion});return true;
   }
-  const removeTest=async()=>{await caches.delete(TEST_CACHE);[TEST_DATA,TEST_META].forEach(k=>localStorage.removeItem(k))};
+  const removeTest=async()=>{await caches.delete(TEST_CACHE);[TEST_DATA,TEST_META,'fuchs_boule_backup_info_v1_test'].forEach(k=>localStorage.removeItem(k))};
 
   /* ---------- Fuchs-Zentrale ---------- */
   const HANDOVER=()=>`Boule-App-Spielanalyse, Version ${version}, Stand ${STAND}.\nAdresse: ${ROOT}\nQuellcode und Arbeitsanweisung (CLAUDE.md): GitHub Fuchs009/boule-spielanalyse-app.\nBitte zuerst CLAUDE.md lesen. Erst eine Testdatei (.bau) bauen, veröffentlichen erst nach meinem ausdrücklichen Go. Für die Testdatei lade ich meine private Boule-Arena-Startdatei hoch. Aussehen, Funktionen und gespeicherte Daten beibehalten und nur gewünschte Änderungen umsetzen.`;
@@ -201,18 +231,21 @@
     const o=dialog('Fuchs-Zentrale',`
      <p>Das ist dein Bereich als Eigentümer. Hier probierst du neue Versionen aus, bevor andere sie bekommen, und du sicherst deine Daten.</p>
      ${bild('Von der Idee zum Update für alle',weg([['💬','Wunsch an Claude'],['📦','Test&shy;datei .bau'],['🧪','hier aus&shy;pro&shy;bieren'],['👍','„Go“ schrei&shy;ben'],['🌍','Update für alle']],true),'Bis zu deinem „Go“ sieht niemand etwas davon. Die Testversion liegt nur auf diesem Gerät.')}
-     ${bild('So kommst du hierher',chips([['punkt',''],['punkt',''],['punkt','']],'<em>1 Sek.</em><i class="punkt"></i><i class="punkt"></i><em>1 Sek.</em><i class="punkt"></i>'),'Tippe oben links auf den Fuchs: dreimal, kurz warten, zweimal, kurz warten, einmal. Dann die PIN eingeben. Nach drei falschen PINs ist der Zugang eine Minute gesperrt. Es geht in Setup, Live-Spiel und Historie.')}
+     ${bild('So kommst du hierher',chips([['punkt',''],['punkt',''],['punkt','']],'<em>1 Sek.</em><i class="punkt"></i><i class="punkt"></i><em>1 Sek.</em><i class="punkt"></i>'),'Tippe oben links auf den Fuchs: dreimal, kurz warten, zweimal, kurz warten, einmal. Dann die PIN eingeben (deine eigene, falls du eine festgelegt hast). Nach drei falschen PINs ist der Zugang eine Minute gesperrt. Es geht in Setup, Live-Spiel und Historie.')}
      <div class="zSlot"><h3>🧪 Test-Zentrale</h3><p>${test?'Du bist gerade in der Testversion.':t?'Installiert: <b>'+esc(t.id)+'</b><br>'+esc(t.changes):'Keine Testversion installiert.'}</p>
       ${alt?'<p><b>Dieser Test gehört zur älteren Version '+esc(t.base)+'.</b> Du kannst ihn löschen.</p>':''}
       ${test?'<button class="pwaBtn main" data-a="official" type="button">Zur offiziellen Version</button>':'<button class="pwaBtn'+(t?'':' main')+'" data-a="install" type="button">Testdatei installieren</button>'+(t?'<button class="pwaBtn main" data-a="open" type="button">Testversion öffnen</button><button class="pwaBtn" data-a="remove" type="button">Testversion löschen</button>':'')}<input type="file" hidden/>
       <div style="height:10px"></div>
       ${hilfe('Schritt für Schritt testen','<ol><li>Claude schickt dir eine Datei, die auf <b>.bau</b> endet. Speichere sie auf dem Handy.</li><li>Tippe auf <b>„Testdatei installieren“</b> und wähle die Datei aus.</li><li>Lies, was sich ändert, und bestätige.</li><li>Tippe auf <b>„Testversion öffnen“</b>. Oben steht jetzt ein orangefarbener Balken.</li><li>Probiere alles aus. Mit <b>„Test beenden“</b> im Balken kommst du zurück.</li><li>Alles gut? Schreib Claude <b>„Go, veröffentlichen“</b>. Sonst schreib, was nicht passt.</li></ol>')}
-      ${hilfe('Was du ausprobieren solltest','<ul><li>Spiel im Setup eröffnen, ein paar Kugeln tippen</li><li>Spieler wechseln und Notiz schreiben</li><li>Spiel mit Ergebnis sichern und in der Historie öffnen</li><li>Filter und Statuskarte in der Historie</li><li>Backup exportieren und wieder importieren</li><li>App schließen und neu öffnen: Ist alles noch da?</li></ul>')}
+      ${hilfe('Was du ausprobieren solltest','<ul><li>Spiel im Setup eröffnen, ein paar Kugeln tippen</li><li>Spieler wechseln und Notiz schreiben</li><li>Spiel mit Ergebnis sichern und in der Historie öffnen</li><li>Filter, Statuskarte und Spielerstatistik in der Historie</li><li>Backup exportieren und wieder importieren</li><li>App schließen und neu öffnen: Ist alles noch da?</li></ul>')}
       ${hilfe('Ist das sicher?','<ul><li>Der Test bekommt eine <b>Kopie</b> deiner Daten. Deine echten Spiele bleiben unverändert.</li><li>Was du im Test einträgst, landet nicht in der echten App.</li><li>Es lassen sich nur Dateien mit deiner Unterschrift installieren.</li><li>„Testversion löschen“ entfernt nur den Test und die Kopie.</li></ul>')}
       ${hilfe('Wenn eine Meldung kommt','<ul><li><b>„Passt zu Version …“</b>: Zuerst „Nach Update suchen“. Hilft das nicht, eine neue Testdatei von Claude holen.</li><li><b>„Prüfsumme falsch“</b> oder <b>„Unterschrift ungültig“</b>: Datei noch einmal herunterladen.</li><li><b>„Bitte die App einmal schließen“</b>: App ganz schließen, neu öffnen, noch einmal versuchen.</li></ul>')}</div>
-     <div class="zSlot"><h3>💾 Sicherung</h3><p>Auf diesem Gerät: <b>${backupSummary(state.savedHistories,state.playerLibrary)}</b>${test?' (Testdaten)':''}</p>
+     <div class="zSlot"><h3>💾 Sicherung</h3><p>Auf diesem Gerät: <b>${backupSummary(state.savedHistories,state.playerLibrary)}</b>${test?' (Testdaten)':''}<br>Letztes Backup: <b>${window.FuchsExtras.lastBackupText()}</b></p>
       <button class="pwaBtn" data-a="export" type="button">Backup exportieren</button><button class="pwaBtn" data-a="import" type="button">Backup importieren</button><div style="height:10px"></div>
-      ${hilfe('Was wird gesichert und wie geht es?','<ul><li><b>Exportieren</b> erstellt eine Datei mit Spielernamen, Historie, laufenden Spielen und Einstellungen. Name und Datum stehen im Dateinamen.</li><li>Hebe sie außerhalb des Handys auf, zum Beispiel per E-Mail an dich selbst.</li><li><b>Importieren</b> zeigt erst, was in der Datei steckt. Nach dem Bestätigen <b>ersetzt</b> sie alles auf diesem Gerät.</li><li>Dieselben Knöpfe findet jeder Nutzer unter ⚙️.</li></ul>')}</div>
+      ${hilfe('Was wird gesichert und wie geht es?','<ul><li><b>Exportieren</b> erstellt eine Datei mit Spielernamen, Historie, laufenden Spielen und Einstellungen. Name und Datum stehen im Dateinamen.</li><li>Hebe sie außerhalb des Handys auf, zum Beispiel per E-Mail an dich selbst.</li><li><b>Importieren</b> zeigt erst, was in der Datei steckt. Dann wählst du: <b>Zusammenführen</b> ergänzt fehlende Spiele und Namen, <b>Alles ersetzen</b> übernimmt genau den Stand der Datei.</li><li>Sind neue Spiele 14 Tage lang nicht gesichert, erscheint nach dem Start eine Erinnerung.</li><li>Dieselben Knöpfe findet jeder Nutzer unter ⚙️.</li></ul>')}</div>
+     <div class="zSlot"><h3>🔑 Eigene PIN</h3><p>${ownPin()?'Auf diesem Gerät gilt deine eigene PIN.':'Es gilt die Standard-PIN mit vier Ziffern.'}</p>
+      ${test?'<p>Ändern geht nur in der offiziellen Version.</p>':'<button class="pwaBtn" data-a="pin" type="button">'+(ownPin()?'Eigene PIN ändern':'Eigene PIN festlegen')+'</button>'+(ownPin()?'<button class="pwaBtn" data-a="unpin" type="button">Zurück zur Standard-PIN</button>':'')+'<div style="height:10px"></div>'}
+      ${hilfe('Wofür ist das?','<ul><li>Der Programmcode der App ist öffentlich. Aus ihm lässt sich eine PIN mit vier Ziffern errechnen. Eine eigene PIN mit 6 bis 12 Ziffern schützt dein Gerät besser.</li><li>Sie gilt <b>nur auf diesem Gerät</b> und steckt nicht im Backup. Auf einem anderen Gerät legst du sie dort neu fest.</li><li><b>Vergessen?</b> Tippe bei der PIN-Abfrage auf „PIN vergessen?“ und wähle eine Testdatei (.bau) von Claude aus. Danach gilt wieder die Standard-PIN. Hebe deshalb eine Testdatei auf.</li></ul>')}</div>
      <div class="zSlot"><h3>📱 Aktive Version</h3><p><b>${test?'TEST '+esc(t?.id||''):'Boule-App-Spielanalyse '+version}</b> · Stand ${STAND}</p><p>Adresse: ${esc(ROOT)}</p>
       <p>Startmodus: ${isInstalled()?'Installierte App':'Browser'} · ${isAndroid?'Android':isIOS?'iPhone/iPad':'Anderes Gerät'}</p>
       <p>Belegter Speicher: ${(bytes/1000).toLocaleString('de-DE',{maximumFractionDigits:1})} kB</p>
@@ -225,6 +258,7 @@
     const act={
       update:()=>{o.remove();checkUpdate()},install:()=>file.click(),
       open:()=>{savePersistentData();location.href=ROOT+'test/'},official:()=>{location.href=ROOT},
+      pin:()=>{o.remove();setPin()},unpin:()=>{if(confirm('Eigene PIN entfernen? Dann gilt wieder die Standard-PIN.')){localStorage.removeItem(OWN_PIN);o.remove();openCentre()}},
       remove:async()=>{if(confirm('Testversion und ihre Testdaten löschen?')){await removeTest();o.remove();openCentre()}},
       export:()=>{o.remove();window.exportAppBackup()},import:()=>{o.remove();document.getElementById('backupImportInput').click()},
       copy:async()=>{try{await navigator.clipboard.writeText(HANDOVER());showToast('Text kopiert.')}catch(e){prompt('Bitte kopieren:',HANDOVER())}}};

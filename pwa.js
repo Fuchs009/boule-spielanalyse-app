@@ -2,7 +2,7 @@
 /* PWA-Schicht: Installation, Updates, Datenübernahme, Sichern/Teilen auf iPhone/iPad.
    Die eigentliche App steht unverändert in index.html. */
 (function(){
-  const APP_VERSION='1.0.2';
+  const APP_VERSION='1.1.0';
   const START_KEY='fuchs_boule_spielanalyse_start_v1';
   const ua=navigator.userAgent;
   const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -68,10 +68,10 @@
   /* ---------- Datei sichern/teilen auf iPhone und iPad ----------
      Normale Downloads sind in installierten iOS-Apps unzuverlässig. */
   if(isIOS&&navigator.canShare){
-    const offer=file=>{
+    const offer=(file,onDone)=>{
       if(!navigator.canShare({files:[file]}))return false;
       dialog('Datei ist fertig','<p>Tippe auf „Sichern oder teilen“. Mit <b>„In Dateien sichern“</b> bleibt sie auf deinem Gerät.</p>',[
-        ['Sichern oder teilen',async close=>{try{await navigator.share({files:[file]});close()}catch(e){if(e.name!=='AbortError')showToast('Teilen hat nicht geklappt. Bitte noch einmal tippen.')}},true],
+        ['Sichern oder teilen',async close=>{try{await navigator.share({files:[file]});close();onDone?.()}catch(e){if(e.name!=='AbortError')showToast('Teilen hat nicht geklappt. Bitte noch einmal tippen.')}},true],
         ['Schließen',close=>close()]]);
       return true;
     };
@@ -86,13 +86,14 @@
     const nativeExport=window.exportAppBackup;
     window.exportAppBackup=function(){
       const file=new File([JSON.stringify(serializeAppState(),null,2)],backupFileName(),{type:'application/json'});
-      if(!offer(file))nativeExport();
+      if(!offer(file,()=>setBackupInfo({at:Date.now()})))nativeExport();
     };
   }
 
   /* ---------- Updates: nur auf Wunsch, Daten bleiben erhalten ---------- */
   function offerUpdate(){
-    if(document.querySelector('.pwaUpdate')||!registration?.waiting)return;
+    if(document.querySelector('.pwaUpdate:not(.backupBar)')||!registration?.waiting)return;
+    document.querySelector('.backupBar')?.remove();
     const b=document.createElement('div');b.className='pwaUpdate';b.innerHTML='<span>Neue Version verfügbar. Deine Daten bleiben erhalten.</span><button type="button">Update</button>';
     b.querySelector('button').onclick=()=>{
       if(!savePersistentData())return;

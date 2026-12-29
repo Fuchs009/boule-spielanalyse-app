@@ -16,3 +16,5 @@
 - Alte HTML-Datei in WhatsApp: speichert Spiele nicht dauerhaft und kann keine Dateien exportieren (geprüft am 29.12.2026). Auslesen per Hilfsdatei ging dort nicht. Notlösung: Backup-JSON (version 1) nach Bildschirmfotos bauen.
 - Info-Seiten (`INFO` in `zentrale.js`): immer mit Schaubildern (`bild`, `weg`, `ampel`), nicht nur Text. Bei neuen oder geänderten Funktionen mitpflegen, ebenso die Erklärungen in der Fuchs-Zentrale.
 - Speichern (`savePersistentData`): Hat ein anderes Fenster inzwischen gespeichert, wird dessen Stand übernommen statt überschrieben. Importierte Einträge laufen immer durch `sanitizeHistories`.
+- `extras.js`: Spielerstatistik und Backup-Erinnerung. Neue Dateien immer auch in `index.html`, `sw.js` (`FILES`) und `tools/testdatei.py` eintragen.
+- Eigene PIN in der Zentrale liegt nur auf dem Gerät. Zurücksetzen über eine beliebige gültig unterschriebene `.bau`-Datei.

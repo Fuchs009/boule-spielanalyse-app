@@ -1,7 +1,7 @@
 'use strict';
-const PREFIX='boule-spielanalyse-', CACHE=PREFIX+'1.0.2';
+const PREFIX='boule-spielanalyse-', CACHE=PREFIX+'1.1.0';
 const ROOT=new URL('./',self.registration.scope).href;
-const FILES=['pwa.js','zentrale.js','fuchs.webp','intro.webp','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'].map(f=>new URL(f,ROOT).href);
+const FILES=['pwa.js','extras.js','zentrale.js','fuchs.webp','intro.webp','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'].map(f=>new URL(f,ROOT).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(CACHE);
   try{await c.addAll([ROOT,...FILES].map(u=>new Request(u,{cache:'reload'})))}
