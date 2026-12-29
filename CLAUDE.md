@@ -9,6 +9,6 @@
 - `zentrale.js`: Fuchs oben links (Tippfolge 3–2–1), PIN, Fuchs-Zentrale, Test-Zentrale und Info-Seiten. `STAND` und `NEU` bei jedem Update anpassen, Info-Texte aktuell halten.
 - PIN und Signierschlüssel sind dieselben wie bei der Boule Arena. Hier stehen nur PIN-Prüfsumme und öffentlicher Schlüssel. PIN, privaten Schlüssel und `.bau`-Dateien nie einchecken und nicht im Chat erfragen.
 - Testdatei: Änderungen einbauen, Version NICHT erhöhen (sie muss zur installierten Version passen), dann `tools/testdatei.py`. Veröffentlichen erst nach ausdrücklichem Go des Eigentümers.
-- Adresse: endgültig https://spielanalyse.fuchs-boule.de (Wunsch des Eigentümers). DNS bei Febas: `spielanalyse` CNAME `fuchs009.github.io`. Datei `CNAME` erst nach dem DNS-Eintrag hinzufügen, danach nie löschen. Vorläufig: https://fuchs009.github.io/boule-spielanalyse-app/
+- Adresse: https://spielanalyse.fuchs-boule.de (endgültig, Wunsch des Eigentümers). DNS bei Febas: `spielanalyse` CNAME `fuchs009.github.io`, TTL 3600, eingetragen am 29.12.2026. Dateien `CNAME` und `.nojekyll` nie löschen.
 - Impressum und Datenschutz stehen in `zentrale.js` (`LEGAL`). Name, Anschrift und E-Mail sind dieselben wie in Boule Arena und Mein Gehalt: bei Änderungen alle anpassen.
 - Nach jeder Veröffentlichung dem Eigentümer eine aktualisierte `Boule_Spielanalyse_Startdatei.txt` schicken (Stand, Version, offene Punkte). Sie enthält keine PIN und keinen Schlüssel und wird nicht eingecheckt.
