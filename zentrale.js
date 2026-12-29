@@ -21,7 +21,7 @@
   .headerTools{display:flex;gap:4px;align-items:center;justify-content:flex-end}
   .infoBtn{border:none;border-radius:50%;width:32px;height:32px;flex:none;padding:0;background:#fff;color:#1d4ed8;font:700 18px Georgia,serif;cursor:pointer}
   @media(max-width:460px){#liveView .headerTitle span{display:none}}
-  @media(max-width:380px){#liveView .headerCenter button{min-width:0!important;width:48px!important;font-size:10px!important}#liveView .headerTools>*{width:28px;height:30px}#liveView .foxSticker{width:25px}}
+  @media(max-width:380px){#liveView#liveView .header .headerCenter button{min-width:0!important;flex:1 1 0!important;width:auto!important;padding:2px!important;font-size:10px!important}#liveView .headerTools>*{width:28px;height:30px}#liveView .foxSticker{width:25px}}
   .infoPunkt{display:flex;gap:10px;margin:0 0 12px}.infoPunkt i{font-style:normal;font-size:21px;line-height:1.2;flex:0 0 28px;text-align:center}
   .infoPunkt b{display:block;font-size:15px;color:#0f172a}.infoPunkt span{font-size:14px;line-height:1.45;color:#334155}
   .infoStand{font-size:13px;color:#475569;border-top:1px solid #dbe4f0;padding-top:10px}
