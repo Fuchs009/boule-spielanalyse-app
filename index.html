@@ -5521,6 +5521,7 @@ body > .card:has(.historyToolbarRight){
   /* Long player names wrap rather than pushing top-row controls off screen. */
   #liveView .nameRow { min-width: 0; flex-wrap: wrap; }
   #liveView .playerName { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .historyNote { overflow-wrap: anywhere; }
   #liveView .rightTop { min-width: 0; max-width: 100%; flex-wrap: wrap; }
 </style>
 </head>
@@ -5610,7 +5611,7 @@ body > .card:has(.historyToolbarRight){
 <div class="headerCenter">
 <button class="setupBtn" onclick="openSetupView()" type="button">Setup</button>
 <button class="saveBtn" onclick="saveCurrentBoard()" type="button">Spiel<br/>sichern</button>
-<button class="clearBtn" onclick="clearCurrentBoard()" type="button">Spiel<br/>löschen</button>
+<button class="clearBtn" onclick="askClearCurrentBoard()" type="button">Spiel<br/>löschen</button>
 <button class="navBtn" onclick="openHistoryView()" type="button">Historie</button>
 </div>
 <button class="gearBtn" onclick="openSettings()" type="button">⚙️</button>
@@ -5789,7 +5790,7 @@ body > .card:has(.historyToolbarRight){
 <div class="dangerBlock">
 <div class="dangerTitle">Alle aktuellen Daten löschen</div>
 <div class="dangerText">Löscht alle eingetragenen Verläufe und Notizen in Spiel 1, Spiel 2, Spiel 3 und Spiel 4 gleichzeitig.</div>
-<button class="dangerBtn" onclick="clearAllBoards()" type="button">Alle Daten löschen</button>
+<button class="dangerBtn" onclick="askClearAllBoards()" type="button">Alle Daten löschen</button>
 </div>
 </div>
 </div>
@@ -5799,10 +5800,10 @@ body > .card:has(.historyToolbarRight){
 <div class="noteTitle" id="noteTitle">Notiz</div>
 <button aria-label="Schließen" class="noteClose" onclick="forceCloseNoteModal()" type="button">✕</button>
 </div>
-<textarea class="noteTextarea" id="noteTextarea" maxlength="200" placeholder="Hier Notiz eingeben …"></textarea>
+<textarea class="noteTextarea" id="noteTextarea" maxlength="300" placeholder="Hier Notiz eingeben …"></textarea>
 <div class="noteMeta">
 <div>Notiz zum Spieler</div>
-<div><span id="noteCount">0</span>/200</div>
+<div><span id="noteCount">0</span>/300</div>
 </div>
 <div class="noteActions">
 <button class="saveNoteBtn" onclick="saveNote()" type="button">Notiz speichern</button>
@@ -5818,7 +5819,7 @@ body > .card:has(.historyToolbarRight){
 <div class="confirmActions">
 <button class="confirmCancelBtn" onclick="cancelConflictStart()" type="button">Abbrechen</button>
 <button class="confirmSaveBtn" onclick="saveAndRestartConflict()" type="button">Spiel<br/>sichern</button>
-<button class="confirmDeleteBtn" onclick="deleteSelectedHistories()" type="button">löschen</button>
+<button class="confirmDeleteBtn" onclick="deleteAndRestartConflict()" type="button">löschen</button>
 </div>
 </div>
 </div>
@@ -6201,7 +6202,7 @@ function selectPlayerFromLibrary(gameKey,index,value){
 function addPlayerToList(){
   const input=document.getElementById('newPlayerInput'); const value=(input.value||'').trim();
   if(!value){ showToast('Bitte einen Namen eingeben.'); return; }
-  if(state.playerLibrary.includes(value)){ showToast('Dieser Name ist schon vorhanden.'); return; }
+  if(state.playerLibrary.some(n=>n.toLowerCase()===value.toLowerCase())){ showToast('Dieser Name ist schon vorhanden.'); return; }
   state.playerLibrary.push(value); input.value=''; syncSetupUI(); savePersistentData(); showToast('Spieler wurde hinzugefügt.');
 }
 function removePlayerFromList(name){
@@ -6307,6 +6308,15 @@ function saveAllBoards(){
   showToast(count ? `${count} Spielverlauf${count === 1 ? '' : 'e'} gesichert.` : 'Keine neuen Spielverläufe zum Sichern vorhanden.');
   return true;
 }
+// Laufende Spiele nie ohne Rückfrage löschen: Der Knopf liegt direkt neben „Spiel sichern“.
+function askClearCurrentBoard(){
+  if(boardHasData(currentBoard())) openDeleteConfirm(()=>clearCurrentBoard());
+  else clearCurrentBoard();
+}
+function askClearAllBoards(){
+  if(anyBoardHasData()) openDeleteConfirm(()=>clearAllBoards());
+  else clearAllBoards();
+}
 function clearAllBoards(){
   Object.keys(state.boards).forEach(gameKey=>{ clearBoardDataOnly(state.boards[gameKey]); });
   updateSelectionCount();forceCloseSettings();syncModeUI();syncSetupUI();render();
@@ -6395,7 +6405,7 @@ function forceCloseNoteModal(){
 }
 function saveNote(){
   if(currentNotePlayerIndex===null) return;
-  const value = document.getElementById('noteTextarea').value.slice(0,200).trim();
+  const value = document.getElementById('noteTextarea').value.slice(0,300).trim();
   if(currentNoteTargetType === 'bench'){
     if(!currentBoard().bench || !currentBoard().bench[currentNotePlayerIndex]) return;
     currentBoard().bench[currentNotePlayerIndex].note = value;
@@ -6406,6 +6416,7 @@ function saveNote(){
   syncModeUI();
   syncSetupUI();
   render();
+  savePersistentData();
 }
 document.addEventListener('input', (e)=>{ if(e.target && e.target.id==='noteTextarea') document.getElementById('noteCount').textContent=e.target.value.length; }); updateSelectionCount();
 
@@ -7323,8 +7334,8 @@ function renderHistory(){
   const resultFilter = resultFilterEl ? normalizeResultLabel(resultFilterEl.value || "") : "";
   const fromFilter = fromEl ? String(fromEl.value || "").trim() : "";
   const toFilter = toEl ? String(toEl.value || "").trim() : "";
- populateHistoryFilterOptions(); const root=document.getElementById('historyList'); const filtered = state.savedHistories.filter(historyEntryMatches); if(filtered.length===0){ root.innerHTML='<div class="card emptyState">Keine passenden Historie gefunden.</div>'; return; } root.innerHTML=filtered.map(entry=>`<div class="historyCard" data-entry-id="${entry.id}"><div class="historySummary" onclick="toggleHistoryEntry(${entry.id})"><div class="historyCheckboxWrap historyCheckboxStack" onclick="event.stopPropagation();"><input class="historyCheckbox" type="checkbox" onclick="event.stopPropagation(); toggleHistorySelected(${entry.id}, this.checked)" ${historySelectedIds.includes(entry.id)?"checked":""} />
-<button class="historyFavoriteBtn ${entry.favorite ? 'is-active' : ''}" type="button" aria-label="Favorit umschalten" title="Favorit umschalten" onclick="event.stopPropagation(); toggleHistoryFavorite(${entry.id})"><span class="historyFavoriteStar" aria-hidden="true">★</span></button></div><div class="historyMeta" onclick="toggleHistoryEntry(${entry.id})"><div class="historyTitle">${formatHistoryTitle(entry)}</div><div>${entry.savedAt}</div>${entry.board.info ? `<div class="historyInfo">Info: ${escapeHtml(entry.board.info)}</div>` : ""}${entry.board.score ? `<div class="historyInfo">Ergebnis: TEAM ${entry.board.score.own} : ${entry.board.score.opponent} Gegner · ${entry.board.score.result === "win" ? "Gewonnen" : entry.board.score.result === "loss" ? "Verloren" : "Gleichstand"}</div>` : ""}</div><div class="historyActions"><button class="historyToggle" type="button">${entry.expanded?'Weniger':'Details'}</button><button class="historyDelete" type="button" onclick="event.stopPropagation(); deleteSavedHistory(${entry.id})" onclick="deleteSelectedHistories()">löschen</button></div></div></div>${entry.expanded ? `<div class="historyDetails">${entry.board.players.map((player, playerIndex)=>Number(entry.board.schemaVersion)===2&&!String(player.name||'').trim()?'<div class="historyPlayer fuchs-empty-history-slot" aria-hidden="true" style="display:none!important"></div>':renderHistoryActivePlayerCard(entry, player, playerIndex)).join('')}${entry.board.bench&&entry.board.bench.length?`<div class="historyBenchTitle">Ausgewechselte Spieler</div>${entry.board.bench.map((player, benchIndex)=>renderHistoryReadonlyPlayerCard(player, entry.id, benchIndex)).join('')}`:''}</div>`:''}</div>`).join(''); }
+ populateHistoryFilterOptions(); const root=document.getElementById('historyList'); const filtered = state.savedHistories.filter(historyEntryMatches); if(filtered.length===0){ root.innerHTML='<div class="card emptyState">Keine passenden Spiele gefunden.</div>'; return; } root.innerHTML=filtered.map(entry=>`<div class="historyCard" data-entry-id="${entry.id}"><div class="historySummary" onclick="toggleHistoryEntry(${entry.id})"><div class="historyCheckboxWrap historyCheckboxStack" onclick="event.stopPropagation();"><input class="historyCheckbox" type="checkbox" onclick="event.stopPropagation(); toggleHistorySelected(${entry.id}, this.checked)" ${historySelectedIds.includes(entry.id)?"checked":""} />
+<button class="historyFavoriteBtn ${entry.favorite ? 'is-active' : ''}" type="button" aria-label="Favorit umschalten" title="Favorit umschalten" onclick="event.stopPropagation(); toggleHistoryFavorite(${entry.id})"><span class="historyFavoriteStar" aria-hidden="true">★</span></button></div><div class="historyMeta" onclick="toggleHistoryEntry(${entry.id})"><div class="historyTitle">${formatHistoryTitle(entry)}</div><div>${escapeHtml(entry.savedAt)}</div>${entry.board.info ? `<div class="historyInfo">Info: ${escapeHtml(entry.board.info)}</div>` : ""}${entry.board.score ? `<div class="historyInfo">Ergebnis: TEAM ${entry.board.score.own} : ${entry.board.score.opponent} Gegner · ${entry.board.score.result === "win" ? "Gewonnen" : entry.board.score.result === "loss" ? "Verloren" : "Gleichstand"}</div>` : ""}</div><div class="historyActions"><button class="historyToggle" type="button">${entry.expanded?'Weniger':'Details'}</button><button class="historyDelete" type="button" onclick="event.stopPropagation(); deleteSavedHistory(${entry.id})" onclick="deleteSelectedHistories()">löschen</button></div></div></div>${entry.expanded ? `<div class="historyDetails">${entry.board.players.map((player, playerIndex)=>Number(entry.board.schemaVersion)===2&&!String(player.name||'').trim()?'<div class="historyPlayer fuchs-empty-history-slot" aria-hidden="true" style="display:none!important"></div>':renderHistoryActivePlayerCard(entry, player, playerIndex)).join('')}${entry.board.bench&&entry.board.bench.length?`<div class="historyBenchTitle">Ausgewechselte Spieler</div>${entry.board.bench.map((player, benchIndex)=>renderHistoryReadonlyPlayerCard(player, entry.id, benchIndex)).join('')}`:''}</div>`:''}</div>`).join(''); }
 
 
 
@@ -7581,12 +7592,37 @@ function showStorageFailureWarning(){
   }
   banner.textContent = 'ACHTUNG: Daten konnten nicht dauerhaft gespeichert werden! Bitte dieses Fenster nicht schließen und Daten sichern.';
 }
+// Zwei offene Fenster (z. B. Browser und installierte App) teilen sich einen Speicher.
+// Ein Fenster mit altem Stand darf den neueren Stand des anderen nie überschreiben.
+let lastStoredRaw = null;
+function adoptOtherWindow(){
+  const raw = localStorage.getItem(APP_STORAGE_KEY);
+  if(!raw || raw === lastStoredRaw) return false;
+  try{ applyPersistedState(JSON.parse(raw)); }catch(err){ return false; }
+  lastStoredRaw = raw;
+  syncThresholdSlidersFromState();
+  syncModeUI(); syncSetupUI(); render(); renderHistory(); renderPlayerLibrary();
+  return true;
+}
+window.addEventListener('storage', e => { if(e.key === APP_STORAGE_KEY) adoptOtherWindow(); });
+window.addEventListener('focus', adoptOtherWindow);
+window.addEventListener('pageshow', e => { if(e.persisted) adoptOtherWindow(); });
+document.addEventListener('visibilitychange', () => { if(!document.hidden) adoptOtherWindow(); });
 function savePersistentData(){
   try{
+    const stored = localStorage.getItem(APP_STORAGE_KEY);
+    if(stored && lastStoredRaw && stored !== lastStoredRaw){
+      setTimeout(() => {
+        adoptOtherWindow(); window.savePersistentData();
+        showToast('Neuerer Stand aus einem anderen Fenster geladen. Bitte die letzte Eingabe prüfen.');
+      }, 0);
+      return false;
+    }
     const payload = JSON.stringify(serializeAppState());
     localStorage.setItem(APP_STORAGE_KEY, payload);
     // Zusätzliche Kontrolle: Auch stille Speicherfehler erkennen.
     if(localStorage.getItem(APP_STORAGE_KEY) !== payload) throw new Error('Speicherkontrolle fehlgeschlagen');
+    lastStoredRaw = payload;
     const banner = document.getElementById('fuchsStorageFailure');
     if(banner) banner.remove();
     return true;
@@ -7596,6 +7632,31 @@ function savePersistentData(){
     return false;
   }
 }
+
+function newHistoryId(){
+  let id = Date.now();
+  while(state.savedHistories.some(e => e.id === id)) id++;
+  return id;
+}
+// Beschädigte oder fremde Einträge dürfen die App weder blockieren noch Code einschleusen.
+function sanitizeHistories(list){
+  const used = new Set();
+  const obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  const player = p => ({...p, name:String(p.name ?? ''), note:String(p.note ?? ''),
+    history:Array.isArray(p.history) ? p.history.filter(a => typeof a === 'string') : []});
+  const players = v => Array.isArray(v) ? v.filter(obj).map(player) : [];
+  return list.filter(e => obj(e) && obj(e.board)).map(e => {
+    let id = Number(e.id);
+    if(!Number.isSafeInteger(id) || id <= 0) id = Date.now();
+    while(used.has(id)) id++;
+    used.add(id);
+    const b = e.board;
+    return {...e, id, savedAt:String(e.savedAt ?? ''), savedAtDate:String(e.savedAtDate ?? ''), expanded:false,
+      board:{...b, players:players(b.players), bench:players(b.bench),
+        score:obj(b.score) ? {...b.score, own:Number(b.score.own)||0, opponent:Number(b.score.opponent)||0, result:String(b.score.result ?? '')} : null}};
+  });
+}
+const sanitizeNames = list => [...new Set(list.filter(n => typeof n === 'string' && n.trim()))];
 
 let restoredView = 'setup';
 let restoredGameKey = 'game1';
@@ -7655,12 +7716,14 @@ function applyPersistedState(data){
     };
   }
   if(Array.isArray(data.playerLibrary)){
-    state.playerLibrary = data.playerLibrary;
+    state.playerLibrary = sanitizeNames(data.playerLibrary);
   }
   if(Array.isArray(data.savedHistories)){
     // Altarchiv bleibt unberührt; auch neue Teamfelder dürfen bei Import/Neustart nicht verloren gehen.
-    state.savedHistories = data.savedHistories.map(entry => ({...entry, expanded:false}));
+    state.savedHistories = sanitizeHistories(data.savedHistories);
   }
+  // Beim Import vorbereitete Altspiele sofort auf zwei Mannschaften umstellen (beim Start folgt das später).
+  window.upgradePreparedBoards?.();
 
 }
 
@@ -7668,25 +7731,36 @@ function loadPersistentData(){
   try{
     const raw = localStorage.getItem(APP_STORAGE_KEY);
     if(!raw) return false;
+    lastStoredRaw = raw;
     const data = JSON.parse(raw);
     applyPersistedState(data);
     return true;
   }catch(err){
     console.warn('Laden fehlgeschlagen', err);
+    // Nicht lesbaren Stand aufheben, statt ihn beim nächsten Speichern zu verlieren.
+    try{ localStorage.setItem(APP_STORAGE_KEY + '_defekt', localStorage.getItem(APP_STORAGE_KEY)); }catch(e){}
+    setTimeout(() => alert('Der gespeicherte Stand war nicht lesbar. Eine Kopie wurde auf diesem Gerät aufgehoben. Bitte spiele dein letztes Backup ein.'), 4600);
     return false;
   }
 }
 
+function backupFileName(){
+  const now = new Date(), two = n => String(n).padStart(2,'0');
+  return (APP_STORAGE_KEY.includes('test') ? 'TEST_' : '') + 'FUCHS_Boule_App_Backup_' + localHistoryDate(now) + '_' + two(now.getHours()) + '-' + two(now.getMinutes()) + '.json';
+}
+function backupSummary(histories, names){
+  return histories.length + (histories.length === 1 ? ' Spiel' : ' Spiele') + ' in der Historie, ' + names.length + (names.length === 1 ? ' Spielername' : ' Spielernamen');
+}
 function exportAppBackup(){
   try{
     const payload = serializeAppState();
     const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'FUCHS_Boule_App_Backup.json';
+    a.download = backupFileName();
     a.click();
-    URL.revokeObjectURL(a.href);
-    showToast('Backup gespeichert: FUCHS_Boule_App_Backup.json, meist im Ordner „Downloads“.');
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    showToast('Backup erstellt: ' + a.download + ', meist im Ordner „Downloads“.');
   }catch(err){
     showToast('Backup konnte nicht exportiert werden.');
   }
@@ -7716,7 +7790,13 @@ function importAppBackup(event){
         throw new Error('Ungültiges FUCHS-Backup');
       }
       // Import ersetzt den Bestand: ausdrückliche Bestätigung statt stiller Löschung.
-      const ok = window.confirm('ACHTUNG: Der Import ersetzt die bisherigen Spiele, die Historie und die Einstellungen dieser App.\n\nBitte vorher bei Bedarf eine JSON-Sicherung exportieren.\n\nMöchtest du die vorhandenen Daten wirklich ersetzen?');
+      const histories = sanitizeHistories(data.savedHistories), names = sanitizeNames(data.playerLibrary);
+      const skipped = data.savedHistories.length - histories.length;
+      const made = data.savedAt ? new Date(data.savedAt) : null;
+      const ok = window.confirm('Backup' + (made && !isNaN(made) ? ' vom ' + made.toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}) : '') + ':\n' + backupSummary(histories, names) +
+        (skipped ? '\n(' + skipped + ' beschädigte Einträge werden ausgelassen)' : '') +
+        '\n\nJetzt auf diesem Gerät:\n' + backupSummary(state.savedHistories, state.playerLibrary) +
+        '\n\nACHTUNG: Der Import ersetzt alles auf diesem Gerät, auch laufende Spiele und Einstellungen. Wirklich ersetzen?');
       if(!ok){ showToast('Import abgebrochen – vorhandene Daten bleiben erhalten.'); return; }
       const previousData = serializeAppState();
       applyPersistedState(data);
@@ -7736,7 +7816,7 @@ function importAppBackup(event){
       render();
       renderHistory();
       renderPlayerLibrary();
-      showToast('Backup wurde importiert.');
+      showToast('Backup wurde importiert: ' + backupSummary(state.savedHistories, state.playerLibrary) + '.');
     }catch(err){
       showToast('Backup konnte nicht importiert werden.');
     }finally{
@@ -8070,7 +8150,7 @@ document.addEventListener('DOMContentLoaded', function(){
   function applyHistoryFilterFallback(){
     const historyView = document.getElementById('historyView');
     if(!historyView) return;
-    const cards = historyView.querySelectorAll('.historyCard, .savedGameCard, .historyEntryCard, .card[data-history-entry], .historyList > .card');
+    const cards = historyView.querySelectorAll('.historyCard, .savedGameCard, .historyEntryCard, .card[data-history-entry], .historyList > .card:not(.emptyState)');
     if(!cards.length) return;
 
     const mode = (document.getElementById('historyModeFilter')?.value || '').trim().toLowerCase();
@@ -8253,22 +8333,12 @@ document.addEventListener('DOMContentLoaded', function(){
       populateHistoryLocationOptions();
       const result = orig.apply(this, arguments);
 
-      const modeVal = String(document.getElementById('historyModeFilter')?.value || '').trim().toLowerCase();
       const locVal = String(document.getElementById('historyLocationFilter')?.value || '').trim().toLowerCase();
-      const cards = document.querySelectorAll('#historyView .historyCard, #historyView .savedGameCard, #historyView .historyEntryCard, #historyView .historyList > .card');
+      const cards = document.querySelectorAll('#historyView .historyCard, #historyView .savedGameCard, #historyView .historyEntryCard, #historyView .historyList > .card:not(.emptyState)');
 
       cards.forEach(card => {
         let show = card.style.display !== 'none';
         const text = (card.innerText || '').toLowerCase();
-
-        if(show && modeVal){
-          const okMode =
-            (modeVal === 'tête' && text.includes('tête')) ||
-            (modeVal === 'doublette' && text.includes('doublette')) ||
-            (modeVal === 'triplette' && text.includes('triplette')) ||
-            text.includes(modeVal);
-          if(!okMode) show = false;
-        }
 
         if(show && locVal && !text.includes(locVal)) show = false;
         card.style.display = show ? '' : 'none';
@@ -9904,7 +9974,7 @@ function clearAllData(){
       }
 
       const entry = {
-        id: Date.now() + Math.floor(Math.random() * 1000),
+        id: newHistoryId(),
         gameKey: String(gameKey || ""),
         gameLabel: String(gameKey || "").replace("game", "Spiel "),
         modeLabel: modeLabelSafe(Number((board && board.mode) || 0)),
@@ -11492,6 +11562,7 @@ function clearAllData(){
       oldNames.forEach((name,i)=>{if(board.players[i])board.players[i].name=name;});
     }
   }
+  window.upgradePreparedBoards=upgradePreparedBoards;
   function teamNumber(player,idx,board){
     if(Number(player && player.team)===1 || Number(player && player.team)===2) return Number(player.team);
     return idx < Number((board.teamSizes||[0])[0]) ? 1 : 2;
@@ -11849,7 +11920,7 @@ function clearAllData(){
     if(!boardHasData(board))return false;
     const dt=new Date();
     const entry={
-      id:dt.getTime()+Math.floor(Math.random()*1000),gameKey:String(gameKey||''),
+      id:newHistoryId(),gameKey:String(gameKey||''),
       gameLabel:String(gameKey||'').replace('game','Spiel '),modeLabel:modeName(board.mode),
       savedAt:dt.toLocaleString('de-DE'),savedAtDate:localHistoryDate(dt),
       expanded:false,favorite:false,historyTrendExpanded:{players:{},bench:{}},

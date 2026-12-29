@@ -7,7 +7,7 @@
   const OWNER_N='ce1d8253cb51f141692e15415969a6af9838b1cae6db5b4b3ccf0a8f1ea90641f3a1f1f516bcf7efac842afec2ed892ce5943c85bf80b25315341bc241dabc50ffc2c225be63a81da332afbaa5e914690f12d1880288c40af3613340f69f6d42bf670299d8ff2160a359d2615489e709d8f4ec5e4ae62d64b77750927b4e73e67a334217a9a48bcfb933586c07ef8da51d5f34d17368854966bf45a315e15ab96d0947fdce9fffa2d8cc5ada51b98ec5b5262c87954b5e2b386c846881e918b9a194d1307b89912878a4097af34e67c993df8c3e884941a9eb3380cf5bbc174f95f8afd6dbb8887928dcbcd227c0dbd1e89545d98258abaa36d45c6433d595d7';
   const ROOT=new URL(test?'../':'./',location.href.split(/[?#]/)[0]).href;
   const TEST_CACHE='boule-spielanalyse_test',TEST_META='fuchs_boule_test_meta_v1',TEST_DATA='fuchs_boule_app_test_v1';
-  const NEU=[['💾','Backup leichter finden','Nach dem Export steht da, wie die Datei heißt und wo sie meist liegt.'],['📄','Impressum und Datenschutz','Unten auf jeder Seite zu finden.'],['🦊','Fuchs-Zentrale','Fuchs oben links, geschützt durch Tippfolge und PIN.'],['ℹ️','Info-Knopf','Erklärt Setup, Live-Spiel und Historie.'],['📲','Installierbare App','Für Android, iPhone, iPad und Computer, auch ohne Internet.'],['📥','Datenübernahme','Backups aus der bisherigen HTML-Version lassen sich einlesen.']];
+  const NEU=[['🖼️','Info-Seiten mit Schaubildern','Auf jeder Seite und jetzt auch in den Einstellungen.'],['🛟','Schutz vor Datenverlust','Rückfrage vor dem Löschen laufender Spiele. Zwei offene Fenster überschreiben sich nicht mehr gegenseitig.'],['💾','Backup mit Datum','Der Dateiname enthält Datum und Uhrzeit. Vor dem Import siehst du, was in der Datei steckt. Beschädigte Dateien legen die App nicht mehr lahm.'],['🔎','Filter „Modus“ repariert','Die Historie blendete dabei passende Spiele aus.'],['🦊','Fuchs-Zentrale erklärt','Jeder Bereich sagt, wofür er da ist und wie es geht.']];
   const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
   const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
   const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -24,6 +24,22 @@
   @media(max-width:380px){#liveView#liveView .header .headerCenter button{min-width:0!important;flex:1 1 0!important;width:auto!important;padding:2px!important;font-size:10px!important}#liveView .headerTools>*{width:28px;height:30px}#liveView .foxSticker{width:25px}}
   .infoPunkt{display:flex;gap:10px;margin:0 0 12px}.infoPunkt i{font-style:normal;font-size:21px;line-height:1.2;flex:0 0 28px;text-align:center}
   .infoPunkt b{display:block;font-size:15px;color:#0f172a}.infoPunkt span{font-size:14px;line-height:1.45;color:#334155}
+  .bild{margin:0 0 14px;padding:12px;border:1px solid #dbe4f0;border-radius:14px;background:#f8fafc;text-align:center;font-size:13px;line-height:1.35;color:#334155}
+  .bild h3{margin:0 0 10px;font-size:15px;color:#0f172a;text-align:left}.bild .unter{margin:10px 0 0;font-size:13px;text-align:left}
+  .weg{display:flex;align-items:stretch;gap:3px}.weg>div{flex:1 1 0;min-width:0;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:8px 2px;font-size:12px;overflow-wrap:break-word}
+  .weg>div b{display:block;font-size:20px;line-height:1.3}.weg>i{font-style:normal;align-self:center;color:#2563eb;font-weight:800}.weg .gut{background:#dcfce7;border-color:#86efac}
+  .modus{display:grid;grid-template-columns:1fr auto auto auto;gap:7px 10px;align-items:center;text-align:left}.modus b{font-size:14px;color:#0f172a}
+  .kugeln{display:flex;gap:4px}.kugeln i{width:17px;height:17px;border-radius:50%;background:#2563eb}.kugeln.zwei i{background:#ea580c}
+  .tasten{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:center}.tasten span,.chipReihe i{border-radius:9px;padding:8px 2px;font-weight:700;font-size:13px}
+  .g{background:#dcfce7;color:#166534}.y{background:#fef3c7;color:#92400e}.r{background:#fee2e2;color:#991b1b}
+  .chipReihe{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}.chipReihe i{font-style:normal;width:30px;height:30px;padding:0;line-height:30px;border-radius:50%}
+  .chipReihe .punkt{width:22px;height:22px;background:#f97316}.chipReihe em{font-style:normal;font-size:12px;color:#475569;padding:0 5px}
+  .ampel{display:flex;height:30px;border-radius:9px;overflow:hidden;font-weight:700;line-height:30px;font-size:12px}.ampel span{overflow:hidden;white-space:nowrap}
+  .ampelZeile{text-align:left;margin:8px 0 3px;font-weight:700}
+  .marke{display:inline-block;border-radius:9px;padding:5px 9px;font-weight:700;font-size:12px}.liste{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;text-align:left}
+  .karte{display:grid;grid-template-columns:auto 1fr auto;gap:8px;text-align:left;background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:10px;font-size:12px}.karte b{color:#0f172a}
+  .nr{display:inline-block;width:18px;height:18px;line-height:18px;border-radius:50%;background:#1d4ed8;color:#fff;font-size:11px;font-weight:800;text-align:center}
+  .hilfe{margin:0 0 10px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff;padding:0 10px}.hilfe summary{cursor:pointer;padding:10px 0;font-weight:700;font-size:14px;color:#1d4ed8}.hilfe ol,.hilfe ul{padding-left:20px;margin:0 0 10px}
   .infoStand{font-size:13px;color:#475569;border-top:1px solid #dbe4f0;padding-top:10px}
   .zSlot{border:1px solid #dbe4f0;border-radius:14px;padding:12px;margin:0 0 10px;background:#f8fafc}.zSlot h3{margin:0 0 8px;font-size:16px}
   .zSlot p,.zSlot li{font-size:14px;margin:0 0 6px;overflow-wrap:anywhere}
@@ -35,32 +51,58 @@
   .testBar~#setupView .header,.testBar~#liveView .header,.testBar~#historyView .header{top:41px}`;
   document.head.append(css);
 
-  /* ---------- Info-Seiten ---------- */
+  /* ---------- Info-Seiten mit Schaubildern ---------- */
+  const bild=(titel,inhalt,unter)=>`<div class="bild"><h3>${titel}</h3>${inhalt}${unter?`<p class="unter">${unter}</p>`:''}</div>`;
+  const weg=(schritte,gut)=>`<div class="weg">${schritte.map(([i,t],n)=>`${n?'<i aria-hidden="true">›</i>':''}<div${n===schritte.length-1&&gut?' class="gut"':''}><b aria-hidden="true">${i}</b>${t}</div>`).join('')}</div>`;
+  const kugeln=(n,zwei)=>`<span class="kugeln${zwei?' zwei':''}" aria-hidden="true">${'<i></i>'.repeat(n)}</span>`;
+  const chips=(l,extra='')=>`<div class="chipReihe">${l.map(([f,t])=>`<i class="${f}">${t}</i>`).join('')}${extra}</div>`;
+  const ampel=(name,t)=>`<div class="ampelZeile">${name}</div><div class="ampel"><span class="r" style="flex:${t.redMax+1}">0–${t.redMax} %</span><span class="y" style="flex:${t.yellowMax-t.redMax}">bis ${t.yellowMax} %</span>${t.yellowMax<100?`<span class="g" style="flex:${100-t.yellowMax}">ab ${t.yellowMax+1} %</span>`:''}</div>`;
+  const ampeln=()=>ampel('Legen',state.thresholds.lege)+ampel('Schießen',state.thresholds.schuss);
+  const backupBild=()=>bild('So wandert dein Stand auf ein anderes Handy',weg([['📱','Backup expor&shy;tieren'],['📄','Datei mit Datum'],['💬','ver&shy;schicken oder aufheben'],['📲','Backup impor&shy;tieren']],true),'<b>In der Datei stecken:</b> alle Spielernamen, die ganze Historie mit Notizen und Favoriten, laufende Spiele und deine Farbgrenzen.');
   const INFO={
-   setup:['So funktioniert das Setup',[
+   setup:['So funktioniert das Setup',()=>
+    bild('Der Weg durch die App',weg([['⚙️','Setup: Spiel vor&shy;bereiten'],['🎯','Live: Kugeln antippen'],['💾','Spiel sichern'],['📚','Historie: auswerten']],true))+
+    bild('Die vier Modi',`<div class="modus">${[['Tête',1,1],['Doublette',2,2],['Triplette',3,3],['Mischmasch',2,3]].map(([n,a,b])=>`<b>${n}</b>${kugeln(a)}<span>gegen</span>${kugeln(b,1)}`).join('')}</div>`,'Blau ist Mannschaft 1, Orange ist Mannschaft 2. Die Plätze heißen Leger, Milieu und Schießer, bei zwei Spielern nur Leger und Schießer.')+
+    punkte([
     ['1️⃣','Spiel wählen','Du kannst bis zu vier Spiele nebeneinander führen: Spiel 1 bis Spiel 4.'],
-    ['2️⃣','Modus und Spielart','Beides ist Pflicht. Ort und Info kannst du freiwillig eintragen. Der Modus lässt sich ändern, solange noch keine Kugel und keine Notiz erfasst ist.'],
-    ['3️⃣','Spieler auswählen','Mindestens ein Spieler muss gewählt sein. Du musst also nicht alle erfassen. Jeder Name darf nur einmal vorkommen.'],
-    ['4️⃣','Spiel eröffnen','Danach geht es im Live-Spiel weiter.'],
-    ['⚙️','Einstellungen','Dort pflegst du die Spielerliste, stellst die Farbgrenzen ein und machst Backups.']]],
-   live:['So funktioniert das Live-Spiel',[
-    ['🎯','Jede Kugel antippen','Beim Legen: An Eins, Gut oder Schlecht. Beim Schießen: Carreau, Treffer oder Loch.'],
-    ['📊','Prozente','An Eins, Gut, Carreau und Treffer zählen als gelungen. Die Quote ist der Anteil gelungener Kugeln.'],
-    ['🚦','Farben','Rot, Gelb und Grün richten sich nach den Grenzen in den Einstellungen.'],
-    ['▾','Weitere Informationen','Zeigt mehr zum Spieler, zum Beispiel seinen Verlauf.'],
-    ['🗑️','Falsch getippt?','Den Kreis im Verlauf etwa eine Sekunde gedrückt halten und auf die Mülltonne ziehen.'],
-    ['📝','Notiz und Spielerwechsel','Zu jedem Spieler kannst du eine Notiz schreiben. Gewechselt wird während eines laufenden Spiels, nicht beim Tête.'],
-    ['💾','Auto ✓ und Spiel sichern','„Auto ✓“ heißt: Der laufende Stand ist auf dem Gerät gespeichert. Mit „Spiel sichern“ schließt du das Spiel ab und legst es in die Historie, auf Wunsch mit Ergebnis.']]],
-   history:['So funktioniert die Historie',[
-    ['🔎','Filtern','Nach Modus, Spielart, Spieler, Ort, Zeitraum, Ergebnis und Favoriten.'],
-    ['📂','Details','Öffnet die Auswertung des Spiels.'],
-    ['⭐','Favoriten','Mit dem Stern markierst du wichtige Spiele.'],
-    ['📤','Teilen','Erstellt eine Statuskarte als Bild.'],
-    ['🗑️','Löschen','Einzeln oder mehrere Spiele auf einmal. Gelöschte Spiele kommen nur über ein Backup zurück.']]]};
+    ['2️⃣','Modus und Spielart','Beides ist Pflicht. Ort und Info (bis 100 Zeichen) sind freiwillig. Der Modus lässt sich ändern, solange noch keine Kugel und keine Notiz erfasst ist.'],
+    ['3️⃣','Spieler auswählen','Mindestens ein Spieler muss gewählt sein. Du kannst also auch nur einen einzigen beobachten, und die Gegner dürfen leer bleiben. Jeder Name darf nur einmal vorkommen.'],
+    ['4️⃣','Spiel eröffnen','Danach geht es im Live-Spiel weiter. Läuft das Spiel schon, kommst du einfach dorthin zurück.'],
+    ['➕','Ein Name fehlt?','Tippe auf ⚙️ und dann auf „Spieler hinzufügen oder entfernen“.']])],
+   live:['So funktioniert das Live-Spiel',()=>
+    bild('Nach jeder Kugel eine Taste',`<div class="tasten"><b>Lege</b><span class="g">An Eins</span><span class="y">Gut</span><span class="r">Schlecht</span><b>Schuss</b><span class="g">Carreau</span><span class="y">Treffer</span><span class="r">Loch</span><b></b><div>✅ gelungen</div><div>✅ gelungen</div><div>❌ Fehler</div></div>`)+
+    bild('So entsteht die Quote',chips([['g','L'],['y','L'],['r','S'],['g','S']],'<em>3 von 4 gelungen =</em><b>75 %</b>'),'<b>L</b> ist eine Legekugel, <b>S</b> ein Schuss. Grün: An Eins oder Carreau. Gelb: Gut oder Treffer. Rot: Schlecht oder Loch.')+
+    bild('Was die Farben der Kreise bedeuten',ampeln(),'Das sind deine jetzigen Grenzen. Du änderst sie unter ⚙️. Für den Kreis „Gesamt“ gelten die Grenzen vom Legen.')+
+    bild('Falsch getippt?',weg([['▾','Weitere Informationen'],['👆','Kreis 1 Sekunde halten'],['🗑️','auf die Mülltonne ziehen']]))+
+    bild('Kleine Schilder erklärt','<div class="liste"><span class="marke g">Auto ✓</span><span>Der laufende Stand ist auf dem Gerät gespeichert, aber noch nicht in der Historie.</span><span class="marke" style="background:#e2e8f0">Bereit</span><span>Noch keine Kugel erfasst.</span><span class="marke r">Fehler!</span><span>Speichern hat nicht geklappt. App offen lassen und ein Backup machen.</span><span class="marke y">besser<br>stabil<br>schwächer</span><span>Vergleicht die letzten Kugeln: Bei sechs Kugeln die neuesten drei mit den drei davor. Unter vier Kugeln steht immer „stabil“.</span></div>')+
+    punkte([
+    ['📝','Notiz zum Spieler','Bis zu 300 Zeichen. Sie steht später auch in der Historie und auf der Statuskarte.'],
+    ['✌️','Kugel markieren','Tippe einen Kreis im Verlauf zweimal an, um ihn hervorzuheben. Ein Tipp auf „Verlauf“ hebt das wieder auf.'],
+    ['🔁','Spielerwechsel','Geht, sobald die erste Kugel oder Notiz erfasst ist, nicht beim Tête. Die Werte des ausgewechselten Spielers bleiben erhalten. Er kann in diesem Spiel nicht zurückkommen.'],
+    ['💾','Spiel sichern','Schließt das Spiel ab und legt es in die Historie, auf Wunsch mit Ergebnis bis 13 Punkte.'],
+    ['🗑️','Spiel löschen','Verwirft das laufende Spiel nach einer Rückfrage. Es kommt nicht in die Historie.'],
+    ['⏸️','Unterbrochen?','Anruf oder App geschlossen: Beim Zurückkommen fragt die App, ob du weitermachen willst.']])],
+   history:['So funktioniert die Historie',()=>
+    bild('Eine Karte in der Historie','<div class="karte"><div><span class="nr">1</span> ☐<br><br><span class="nr">2</span> ⭐</div><div><b>Pokalspiel in Musterstadt – Doublette</b><br>01.05.2026, 15:30<br><br><span class="nr">3</span> M1 <b style="color:#166534">13</b> : M2 <b style="color:#991b1b">8</b></div><div><span class="nr">4</span> Details<br><br><span class="nr">5</span> löschen<br><br><span class="nr">6</span> Teilen</div></div>','<span class="nr">1</span> auswählen · <span class="nr">2</span> Favorit · <span class="nr">3</span> Ergebnis: Mannschaft 1 gegen Mannschaft 2, Sieger grün · <span class="nr">4</span> Auswertung öffnen · <span class="nr">5</span> löschen mit Rückfrage · <span class="nr">6</span> Statuskarte für einen Spieler')+
+    bild('So findest du ein Spiel',weg([['📚','alle Spiele'],['🔎','Filter setzen'],['✅','nur passende Spiele']],true),'Filter wirken zusammen: Modus, Spielart, Spieler, Ort, Von, Bis, Ergebnis und Favoriten. Wählst du mehrere Spieler, müssen alle im selben Spiel dabei gewesen sein. Gewonnen und Verloren gelten aus Sicht von Mannschaft 1.')+
+    bild('So teilst du ein Ergebnis',weg([['📤','Teilen'],['👤','Spieler wählen'],['🖼️','Bild entsteht'],['💬','ver&shy;schicken']],true),'Auf dem iPhone öffnet sich das Teilen-Fenster. Sonst liegt das Bild bei den Downloads.')+
+    punkte([
+    ['☑️','Mehrere auf einmal','Haken setzen, dann „Alle Gewählten löschen“. „Statuskarte teilen“ geht mit genau einem Spiel und zeigt alle Spieler.'],
+    ['🗑️','Gelöscht ist gelöscht','Gelöschte Spiele kommen nur über ein Backup zurück.']])],
+   settings:['So funktionieren die Einstellungen',()=>
+    backupBild()+
+    bild('Was beim Import passiert',weg([['📄','Datei wählen'],['👀','Inhalt prüfen'],['⚠️','ersetzt alles hier'],['✅','fertig']],true),'Der Import fügt nichts hinzu, er <b>ersetzt</b> den Stand auf diesem Gerät. Hast du hier neue Spiele, mach vorher ein Backup.')+
+    bild('Farbgrenzen',ampeln(),'Mit den Reglern „Rot bis“ und „Gelb bis“ legst du fest, ab wann ein Wert gelb oder grün wird, getrennt für Legen und Schießen.')+
+    punkte([
+    ['👥','Spieler hinzufügen oder entfernen','Diese Namen stehen im Setup zur Auswahl. Entfernst du einen Namen, bleiben laufende und gesicherte Spiele unverändert.'],
+    ['📥','Alle Spielverläufe sichern','Legt den jetzigen Stand von Spiel 1 bis 4 in die Historie. Die Spiele laufen dabei weiter.'],
+    ['📲','App installieren','Danach startest du die App über das Fuchs-Symbol, auch ohne Internet.'],
+    ['🔄','Nach Update suchen','Lädt eine neue Version. Deine Daten bleiben erhalten.'],
+    ['🧹','Alle Daten löschen','Leert nach einer Rückfrage nur die laufenden Spiele 1 bis 4. Historie und Spielerliste bleiben.']])]};
   const punkte=l=>l.map(([i,t,x])=>`<div class="infoPunkt"><i aria-hidden="true">${i}</i><div><b>${t}</b><span>${x}</span></div></div>`).join('');
   function showInfo(kind){
-    const [title,list]=INFO[kind];
-    dialog(title,punkte(list)+punkte([['🔒','Deine Daten','Alles bleibt nur auf diesem Gerät. Mach regelmäßig ein Backup: ⚙️ und dann „Backup exportieren“.']])+`<p class="infoStand">Version ${version} · Stand ${STAND}</p>`,[['Verstanden',close=>close(),true]]);
+    const [title,inhalt]=INFO[kind];
+    dialog(title,inhalt()+punkte([['🔒','Deine Daten','Alles bleibt nur auf diesem Gerät. Löschst du die App oder die Browserdaten, ist es weg. Mach deshalb regelmäßig ein Backup: ⚙️ und dann „Backup exportieren“.']])+`<p class="infoStand">Version ${version} · Stand ${STAND}</p>`,[['Verstanden',close=>close(),true]]);
   }
 
   /* ---------- Impressum und Datenschutz (Vorlage: Boule Arena) ---------- */
@@ -88,6 +130,12 @@
     const info=document.createElement('button');info.type='button';info.className='infoBtn';info.textContent='i';info.setAttribute('aria-label','Erklärung');info.onclick=()=>showInfo(kind);
     const tools=document.createElement('div');tools.className='headerTools';last.replaceWith(tools);
     tools.append(info);if(last.matches('button'))tools.append(last);
+  }
+
+  { // Info-Knopf auch in den Einstellungen
+    const x=document.querySelector('#settingsOverlay .settingsTop .noteClose'),info=document.createElement('button');
+    info.type='button';info.className='infoBtn';info.textContent='i';info.setAttribute('aria-label','Erklärung');info.onclick=()=>showInfo('settings');
+    info.style.cssText='margin-left:auto;margin-right:12px;border:2px solid #1d4ed8';x.before(info);
   }
 
   /* ---------- Tippfolge 3 – 2 – 1, gleich wie in der Boule Arena ---------- */
@@ -140,24 +188,38 @@
     if(!confirm('Testversion '+p.id+' installieren?\n\n'+p.changes+'\n\nSie bekommt eine Kopie deiner Daten. Deine echten Daten bleiben unverändert.'))return false;
     localStorage.setItem(TEST_DATA,JSON.stringify(serializeAppState()));
     await (await caches.open(TEST_CACHE)).put(ROOT+'test/',new Response(p.html,{headers:{'Content-Type':'text/html; charset=utf-8'}}));
-    store(TEST_META,{id:p.id,changes:p.changes});return true;
+    store(TEST_META,{id:p.id,changes:p.changes,base:p.baseVersion});return true;
   }
   const removeTest=async()=>{await caches.delete(TEST_CACHE);[TEST_DATA,TEST_META].forEach(k=>localStorage.removeItem(k))};
 
   /* ---------- Fuchs-Zentrale ---------- */
-  const HANDOVER=()=>`Boule-App-Spielanalyse, Version ${version}, Stand ${STAND}.\nAdresse: ${ROOT}\nQuellcode und Arbeitsanweisung (CLAUDE.md): GitHub Fuchs009/boule-spielanalyse-app.\nBitte zuerst CLAUDE.md lesen. Aussehen, Funktionen und gespeicherte Daten beibehalten und nur gewünschte Änderungen umsetzen.`;
+  const HANDOVER=()=>`Boule-App-Spielanalyse, Version ${version}, Stand ${STAND}.\nAdresse: ${ROOT}\nQuellcode und Arbeitsanweisung (CLAUDE.md): GitHub Fuchs009/boule-spielanalyse-app.\nBitte zuerst CLAUDE.md lesen. Erst eine Testdatei (.bau) bauen, veröffentlichen erst nach meinem ausdrücklichen Go. Für die Testdatei lade ich meine private Boule-Arena-Startdatei hoch. Aussehen, Funktionen und gespeicherte Daten beibehalten und nur gewünschte Änderungen umsetzen.`;
   function openCentre(){
     const t=read(TEST_META),bytes=new Blob([localStorage.getItem(test?TEST_DATA:APP_STORAGE_KEY)||'']).size;
+    const alt=t&&!test&&t.base&&t.base!==version;
+    const hilfe=(titel,inhalt)=>`<details class="hilfe"><summary>${titel}</summary>${inhalt}</details>`;
     const o=dialog('Fuchs-Zentrale',`
-     <div class="zSlot"><h3>Aktive Version</h3><p><b>${test?'TEST '+esc(t?.id||''):'Boule-App-Spielanalyse '+version}</b> · Stand ${STAND}</p><p>Adresse: ${esc(ROOT)}</p>
+     <p>Das ist dein Bereich als Eigentümer. Hier probierst du neue Versionen aus, bevor andere sie bekommen, und du sicherst deine Daten.</p>
+     ${bild('Von der Idee zum Update für alle',weg([['💬','Wunsch an Claude'],['📦','Test&shy;datei .bau'],['🧪','hier aus&shy;pro&shy;bieren'],['👍','„Go“ schrei&shy;ben'],['🌍','Update für alle']],true),'Bis zu deinem „Go“ sieht niemand etwas davon. Die Testversion liegt nur auf diesem Gerät.')}
+     ${bild('So kommst du hierher',chips([['punkt',''],['punkt',''],['punkt','']],'<em>1 Sek.</em><i class="punkt"></i><i class="punkt"></i><em>1 Sek.</em><i class="punkt"></i>'),'Tippe oben links auf den Fuchs: dreimal, kurz warten, zweimal, kurz warten, einmal. Dann die PIN eingeben. Nach drei falschen PINs ist der Zugang eine Minute gesperrt. Es geht in Setup, Live-Spiel und Historie.')}
+     <div class="zSlot"><h3>🧪 Test-Zentrale</h3><p>${test?'Du bist gerade in der Testversion.':t?'Installiert: <b>'+esc(t.id)+'</b><br>'+esc(t.changes):'Keine Testversion installiert.'}</p>
+      ${alt?'<p><b>Dieser Test gehört zur älteren Version '+esc(t.base)+'.</b> Du kannst ihn löschen.</p>':''}
+      ${test?'<button class="pwaBtn main" data-a="official" type="button">Zur offiziellen Version</button>':'<button class="pwaBtn'+(t?'':' main')+'" data-a="install" type="button">Testdatei installieren</button>'+(t?'<button class="pwaBtn main" data-a="open" type="button">Testversion öffnen</button><button class="pwaBtn" data-a="remove" type="button">Testversion löschen</button>':'')}<input type="file" hidden/>
+      <div style="height:10px"></div>
+      ${hilfe('Schritt für Schritt testen','<ol><li>Claude schickt dir eine Datei, die auf <b>.bau</b> endet. Speichere sie auf dem Handy.</li><li>Tippe auf <b>„Testdatei installieren“</b> und wähle die Datei aus.</li><li>Lies, was sich ändert, und bestätige.</li><li>Tippe auf <b>„Testversion öffnen“</b>. Oben steht jetzt ein orangefarbener Balken.</li><li>Probiere alles aus. Mit <b>„Test beenden“</b> im Balken kommst du zurück.</li><li>Alles gut? Schreib Claude <b>„Go, veröffentlichen“</b>. Sonst schreib, was nicht passt.</li></ol>')}
+      ${hilfe('Was du ausprobieren solltest','<ul><li>Spiel im Setup eröffnen, ein paar Kugeln tippen</li><li>Spieler wechseln und Notiz schreiben</li><li>Spiel mit Ergebnis sichern und in der Historie öffnen</li><li>Filter und Statuskarte in der Historie</li><li>Backup exportieren und wieder importieren</li><li>App schließen und neu öffnen: Ist alles noch da?</li></ul>')}
+      ${hilfe('Ist das sicher?','<ul><li>Der Test bekommt eine <b>Kopie</b> deiner Daten. Deine echten Spiele bleiben unverändert.</li><li>Was du im Test einträgst, landet nicht in der echten App.</li><li>Es lassen sich nur Dateien mit deiner Unterschrift installieren.</li><li>„Testversion löschen“ entfernt nur den Test und die Kopie.</li></ul>')}
+      ${hilfe('Wenn eine Meldung kommt','<ul><li><b>„Passt zu Version …“</b>: Zuerst „Nach Update suchen“. Hilft das nicht, eine neue Testdatei von Claude holen.</li><li><b>„Prüfsumme falsch“</b> oder <b>„Unterschrift ungültig“</b>: Datei noch einmal herunterladen.</li><li><b>„Bitte die App einmal schließen“</b>: App ganz schließen, neu öffnen, noch einmal versuchen.</li></ul>')}</div>
+     <div class="zSlot"><h3>💾 Sicherung</h3><p>Auf diesem Gerät: <b>${backupSummary(state.savedHistories,state.playerLibrary)}</b>${test?' (Testdaten)':''}</p>
+      <button class="pwaBtn" data-a="export" type="button">Backup exportieren</button><button class="pwaBtn" data-a="import" type="button">Backup importieren</button><div style="height:10px"></div>
+      ${hilfe('Was wird gesichert und wie geht es?','<ul><li><b>Exportieren</b> erstellt eine Datei mit Spielernamen, Historie, laufenden Spielen und Einstellungen. Name und Datum stehen im Dateinamen.</li><li>Hebe sie außerhalb des Handys auf, zum Beispiel per E-Mail an dich selbst.</li><li><b>Importieren</b> zeigt erst, was in der Datei steckt. Nach dem Bestätigen <b>ersetzt</b> sie alles auf diesem Gerät.</li><li>Dieselben Knöpfe findet jeder Nutzer unter ⚙️.</li></ul>')}</div>
+     <div class="zSlot"><h3>📱 Aktive Version</h3><p><b>${test?'TEST '+esc(t?.id||''):'Boule-App-Spielanalyse '+version}</b> · Stand ${STAND}</p><p>Adresse: ${esc(ROOT)}</p>
       <p>Startmodus: ${isInstalled()?'Installierte App':'Browser'} · ${isAndroid?'Android':isIOS?'iPhone/iPad':'Anderes Gerät'}</p>
-      <p>Gespeicherte Daten: ${(bytes/1000).toLocaleString('de-DE',{maximumFractionDigits:1})} kB · ${state.savedHistories.length} Spiele in der Historie · ${state.playerLibrary.length} Spieler</p>
-      ${test?'':'<button class="pwaBtn" data-a="update" type="button">Nach Update suchen</button>'}</div>
-     <div class="zSlot"><h3>Neu in dieser Version</h3>${punkte(NEU)}</div>
-     <div class="zSlot"><h3>Test-Zentrale</h3><p>${test?'Du bist gerade in der Testversion.':t?'Installiert: <b>'+esc(t.id)+'</b><br>'+esc(t.changes):'Keine Testversion installiert.'}</p><p>Testversionen haben einen eigenen Speicher. Deine echten Daten bleiben unverändert.</p>
-      ${test?'<button class="pwaBtn main" data-a="official" type="button">Zur offiziellen Version</button>':'<button class="pwaBtn" data-a="install" type="button">Testdatei installieren</button>'+(t?'<button class="pwaBtn main" data-a="open" type="button">Testversion öffnen</button><button class="pwaBtn" data-a="remove" type="button">Testversion löschen</button>':'')}<input type="file" hidden/></div>
-     <div class="zSlot"><h3>Sicherung</h3><button class="pwaBtn" data-a="export" type="button">Backup exportieren</button><button class="pwaBtn" data-a="import" type="button">Backup importieren</button></div>
-     <div class="zSlot"><h3>Weiterentwicklung</h3><p>Text für einen neuen Chat mit Claude.</p><button class="pwaBtn" data-a="copy" type="button">Text kopieren</button></div>`,[['Schließen',close=>close()]]);
+      <p>Belegter Speicher: ${(bytes/1000).toLocaleString('de-DE',{maximumFractionDigits:1})} kB</p>
+      ${test?'':'<button class="pwaBtn" data-a="update" type="button">Nach Update suchen</button><div style="height:10px"></div>'}
+      ${hilfe('Wofür ist das?','<ul><li>Hier siehst du, welche Version auf diesem Gerät läuft. Diese Angaben helfen Claude, wenn etwas nicht klappt.</li><li>Nach einer Veröffentlichung holt „Nach Update suchen“ die neue Version. Bei anderen erscheint unten von selbst der Hinweis „Neue Version verfügbar“.</li><li>Bei einem Update bleiben alle Daten erhalten.</li></ul>')}</div>
+     <div class="zSlot"><h3>✨ Neu in dieser Version</h3>${punkte(NEU)}</div>
+     <div class="zSlot"><h3>🛠️ Weiterentwicklung</h3><p>Kopiert einen Text für einen neuen Chat mit Claude. Darin steht, wo die App liegt und dass zuerst eine Testdatei kommt. PIN und Schlüssel sind nicht enthalten.</p><button class="pwaBtn" data-a="copy" type="button">Text kopieren</button></div>`,[['Schließen',close=>close()]]);
     const file=o.querySelector('input[type=file]');
     file.onchange=async()=>{if(!file.files[0])return;try{if(await installTest(file.files[0])){o.remove();openCentre();showToast('Testversion installiert.')}}catch(e){alert(e.message)}finally{file.value=''}};
     const act={

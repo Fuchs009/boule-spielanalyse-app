@@ -59,7 +59,7 @@
   function showWelcome(){
     if(flag.get(START_KEY)||hasOwnData())return;
     const done=close=>{flag.set(START_KEY);close()};
-    const o=dialog('Hast du schon Daten?','<p>Wenn du die bisherige HTML-Version benutzt hast, kannst du Spieler, Spiele und Historie jetzt übernehmen.</p><ol><li>Bisherige Version öffnen.</li><li>Dort <b>⚙️</b> und dann <b>„Backup exportieren“</b> tippen.</li><li>Hier <b>„Backup importieren“</b> tippen und die Datei <b>FUCHS_Boule_App_Backup.json</b> auswählen.</li></ol>',[
+    const o=dialog('Hast du schon Daten?','<p>Wenn du die bisherige HTML-Version benutzt hast, kannst du Spieler, Spiele und Historie jetzt übernehmen.</p><ol><li>Bisherige Version öffnen.</li><li>Dort <b>⚙️</b> und dann <b>„Backup exportieren“</b> tippen.</li><li>Hier <b>„Backup importieren“</b> tippen und die Datei auswählen, deren Name mit <b>FUCHS_Boule_App_Backup</b> beginnt.</li></ol>',[
       ['Backup importieren',()=>importInput.click(),true],['Ohne alte Daten starten',done]]);
     importInput.addEventListener('change',()=>{o.remove()},{once:true});
   }
@@ -85,7 +85,7 @@
     };
     const nativeExport=window.exportAppBackup;
     window.exportAppBackup=function(){
-      const file=new File([JSON.stringify(serializeAppState(),null,2)],'FUCHS_Boule_App_Backup.json',{type:'application/json'});
+      const file=new File([JSON.stringify(serializeAppState(),null,2)],backupFileName(),{type:'application/json'});
       if(!offer(file))nativeExport();
     };
   }
