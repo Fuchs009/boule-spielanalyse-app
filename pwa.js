@@ -2,7 +2,7 @@
 /* PWA-Schicht: Installation, Updates, Datenübernahme, Sichern/Teilen auf iPhone/iPad.
    Die eigentliche App steht unverändert in index.html. */
 (function(){
-  const APP_VERSION='1.0.0';
+  const APP_VERSION='1.0.1';
   const START_KEY='fuchs_boule_spielanalyse_start_v1';
   const ua=navigator.userAgent;
   const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -31,6 +31,7 @@
     const h=document.createElement('h2');h.textContent=title;
     const b=document.createElement('div');b.innerHTML=html;c.append(h,b);
     buttons.forEach(([text,fn,main])=>{const x=document.createElement('button');x.type='button';x.className='pwaBtn'+(main?' main':'');x.textContent=text;x.onclick=()=>fn(()=>o.remove());c.append(x)});
+    if(!TEST&&/install|Hast du/.test(title)){const l=document.createElement('div');l.className='legalLinks';l.style.paddingBottom='0';l.innerHTML='<button type="button" data-legal="Impressum">Impressum</button> · <button type="button" data-legal="Datenschutz">Datenschutz</button>';c.append(l)}
     o.append(c);document.body.append(o);return o;
   }
 

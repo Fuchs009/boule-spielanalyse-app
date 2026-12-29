@@ -7,7 +7,7 @@
   const OWNER_N='ce1d8253cb51f141692e15415969a6af9838b1cae6db5b4b3ccf0a8f1ea90641f3a1f1f516bcf7efac842afec2ed892ce5943c85bf80b25315341bc241dabc50ffc2c225be63a81da332afbaa5e914690f12d1880288c40af3613340f69f6d42bf670299d8ff2160a359d2615489e709d8f4ec5e4ae62d64b77750927b4e73e67a334217a9a48bcfb933586c07ef8da51d5f34d17368854966bf45a315e15ab96d0947fdce9fffa2d8cc5ada51b98ec5b5262c87954b5e2b386c846881e918b9a194d1307b89912878a4097af34e67c993df8c3e884941a9eb3380cf5bbc174f95f8afd6dbb8887928dcbcd227c0dbd1e89545d98258abaa36d45c6433d595d7';
   const ROOT=new URL(test?'../':'./',location.href.split(/[?#]/)[0]).href;
   const TEST_CACHE='boule-spielanalyse_test',TEST_META='fuchs_boule_test_meta_v1',TEST_DATA='fuchs_boule_app_test_v1';
-  const NEU=[['🦊','Fuchs-Zentrale','Fuchs oben links, geschützt durch Tippfolge und PIN.'],['ℹ️','Info-Knopf','Erklärt Setup, Live-Spiel und Historie.'],['📲','Installierbare App','Für Android, iPhone, iPad und Computer, auch ohne Internet.'],['📥','Datenübernahme','Backups aus der bisherigen HTML-Version lassen sich einlesen.']];
+  const NEU=[['📄','Impressum und Datenschutz','Unten auf jeder Seite zu finden.'],['🦊','Fuchs-Zentrale','Fuchs oben links, geschützt durch Tippfolge und PIN.'],['ℹ️','Info-Knopf','Erklärt Setup, Live-Spiel und Historie.'],['📲','Installierbare App','Für Android, iPhone, iPad und Computer, auch ohne Internet.'],['📥','Datenübernahme','Backups aus der bisherigen HTML-Version lassen sich einlesen.']];
   const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
   const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
   const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -28,6 +28,8 @@
   .zSlot{border:1px solid #dbe4f0;border-radius:14px;padding:12px;margin:0 0 10px;background:#f8fafc}.zSlot h3{margin:0 0 8px;font-size:16px}
   .zSlot p,.zSlot li{font-size:14px;margin:0 0 6px;overflow-wrap:anywhere}
   .pwaCard input.pin{letter-spacing:4px;text-align:center;font-size:20px}
+  .legalLinks{text-align:center;padding:14px 8px 22px;font-size:13px;color:#475569}.legalLinks button{border:none;background:none;padding:8px;font:inherit;color:#1d4ed8;text-decoration:underline;cursor:pointer}
+  .pwaCard a{color:#1d4ed8;overflow-wrap:anywhere}
   .testBar{position:sticky;top:0;z-index:21;background:#b45309;color:#fff;font-size:13px;font-weight:700;padding:6px 10px;display:flex;align-items:center;gap:8px}
   .testBar span{flex:1}.testBar button{border:none;border-radius:8px;padding:7px 10px;font-weight:800}
   .testBar~#setupView .header,.testBar~#liveView .header,.testBar~#historyView .header{top:41px}`;
@@ -60,6 +62,22 @@
     const [title,list]=INFO[kind];
     dialog(title,punkte(list)+punkte([['🔒','Deine Daten','Alles bleibt nur auf diesem Gerät. Mach regelmäßig ein Backup: ⚙️ und dann „Backup exportieren“.']])+`<p class="infoStand">Version ${version} · Stand ${STAND}</p>`,[['Verstanden',close=>close(),true]]);
   }
+
+  /* ---------- Impressum und Datenschutz (Vorlage: Boule Arena) ---------- */
+  const LEGAL={Impressum:`<p><strong>Anbieter und verantwortlich für den Inhalt</strong><br>Alexander Olenberg<br>Fritz-Helmut-Allee 2<br>32339 Espelkamp<br>Deutschland</p>
+<p><strong>Kontakt</strong><br>E-Mail: <a href="mailto:Alexander_Olenberg@gmx.net">Alexander_Olenberg@gmx.net</a></p>
+<p><strong>Privates, nicht kommerzielles Angebot</strong><br>Die Boule-App-Spielanalyse ist ein kostenloses Hobbyprojekt. Mit der App wird kein Geld verdient. Sie enthält keine Werbung und hat keine Sponsoren.</p>`,Datenschutz:`<p><strong>Kurz gesagt:</strong> Alles, was du einträgst, bleibt auf deinem Gerät. Es gibt kein Benutzerkonto, keine Werbung und keine Auswertung deines Verhaltens durch Alexander.</p>
+<p><strong>Verantwortlich</strong><br>Alexander Olenberg, Fritz-Helmut-Allee 2, 32339 Espelkamp<br>E-Mail: <a href="mailto:Alexander_Olenberg@gmx.net">Alexander_Olenberg@gmx.net</a></p>
+<p><strong>Daten auf deinem Gerät</strong><br>Spielernamen, Spiele, Ergebnisse, Orte, Notizen und Einstellungen werden nur im Speicher deines Browsers oder der installierten App abgelegt. Das ist nötig, damit die App funktioniert, auch ohne Internet. Die App überträgt diese Daten nicht, auch nicht an Alexander. Du löschst sie, indem du die Websitedaten der App im Browser löschst.</p>
+<p><strong>Backup und Teilen</strong><br>Backup-Dateien und Statuskarten entstehen nur, wenn du sie selbst erstellst. Backups sind nicht verschlüsselt. Verschickst du eine Datei, gelten die Datenschutzregeln des Dienstes, den du dafür nutzt, zum Beispiel WhatsApp.</p>
+<p><strong>Namen anderer Personen</strong><br>Trägst du Mitspieler ein, achte bitte darauf, dass sie damit einverstanden sind, besonders bevor du Backups oder Statuskarten weitergibst.</p>
+<p><strong>Aufruf der App und Updates</strong><br>Die Programmdateien und Updates liegen bei GitHub Pages, einem Dienst der GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Beim Laden wird technisch bedingt deine IP-Adresse an GitHub übertragen und dort aus Sicherheitsgründen gespeichert. Dabei können Daten in die USA gelangen. Alexander hat auf diese Protokolle keinen Zugriff. Grundlage ist das berechtigte Interesse, die App sicher und zuverlässig bereitzustellen (Art. 6 Abs. 1 Buchst. f DSGVO). Mehr dazu: <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Datenschutzhinweise von GitHub</a>.</p>
+<p><strong>Kontakt per E-Mail</strong><br>Schreibst du eine E-Mail, werden deine Angaben nur zur Beantwortung genutzt (Art. 6 Abs. 1 Buchst. f DSGVO) und gelöscht, sobald sie nicht mehr gebraucht werden.</p>
+<p><strong>Deine Rechte</strong><br>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit sowie auf Widerspruch gegen eine Verarbeitung aus berechtigtem Interesse. Schreib dazu einfach eine E-Mail. Du kannst dich außerdem bei einer Datenschutzaufsicht beschweren, zum Beispiel bei der Landesbeauftragten für Datenschutz und Informationsfreiheit Nordrhein-Westfalen.</p>
+<p class="infoStand">Stand: 29.12.2026</p>`};
+  document.addEventListener('click',e=>{const b=e.target.closest?.('[data-legal]');if(b)dialog(b.dataset.legal,LEGAL[b.dataset.legal],[['Schließen',close=>close(),true]])});
+  const legalLinks='<button type="button" data-legal="Impressum">Impressum</button> · <button type="button" data-legal="Datenschutz">Datenschutz</button>';
+  for(const id of ['setupView','liveView','historyView']){const f=document.createElement('footer');f.className='legalLinks';f.innerHTML=legalLinks;document.getElementById(id).append(f)}
 
   /* ---------- Fuchs und Info-Knopf in jede Kopfzeile ---------- */
   for(const [id,kind] of [['setupView','setup'],['liveView','live'],['historyView','history']]){
