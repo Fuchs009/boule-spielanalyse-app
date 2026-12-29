@@ -7,7 +7,8 @@
 - Nach der Weitergabe an andere die Web-Adresse nicht mehr ändern: Eine neue Adresse hat einen leeren Speicher.
 - Falls das Repository öffentlich ist: nie Backups oder echte Spielernamen einchecken.
 - `zentrale.js`: Fuchs oben links (Tippfolge 3–2–1), PIN, Fuchs-Zentrale, Test-Zentrale und Info-Seiten. `STAND` und `NEU` bei jedem Update anpassen, Info-Texte aktuell halten.
-- PIN und Signierschlüssel sind dieselben wie bei der Boule Arena. Hier stehen nur PIN-Prüfsumme und öffentlicher Schlüssel. PIN, privaten Schlüssel und `.bau`-Dateien nie einchecken und nicht im Chat erfragen.
+- PIN und Signierschlüssel sind dieselben wie bei der Boule Arena. Hier stehen nur PIN-Prüfsumme und öffentlicher Schlüssel. PIN, privaten Schlüssel und `.bau`-Dateien nie einchecken und nicht als Text im Chat erfragen.
+- Für Testdateien (`.bau`) den Eigentümer bitten, seine private Datei `Boule_Arena_Startdatei_PRIVAT.txt` hochzuladen: Darin steht der Signierschlüssel, er gilt für beide Apps. Schlüssel nur vorübergehend im Scratchpad ablegen, danach löschen.
 - Testdatei: Änderungen einbauen, Version NICHT erhöhen (sie muss zur installierten Version passen), dann `tools/testdatei.py`. Veröffentlichen erst nach ausdrücklichem Go des Eigentümers.
 - Adresse: https://spielanalyse.fuchs-boule.de (endgültig, Wunsch des Eigentümers). DNS bei Febas: `spielanalyse` CNAME `fuchs009.github.io`, TTL 3600, eingetragen am 29.12.2026. Dateien `CNAME` und `.nojekyll` nie löschen.
 - Impressum und Datenschutz stehen in `zentrale.js` (`LEGAL`). Name, Anschrift und E-Mail sind dieselben wie in Boule Arena und Mein Gehalt: bei Änderungen alle anpassen.
