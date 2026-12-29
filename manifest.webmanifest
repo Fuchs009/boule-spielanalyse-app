@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Boule-App-Spielanalyse",
+  "short_name": "Spielanalyse",
+  "description": "Boule-Spiele live erfassen, auswerten und archivieren.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#2563eb",
+  "lang": "de",
+  "icons": [
+    {"src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -1,0 +1,11 @@
+# Boule-App-Spielanalyse – Arbeitsanweisung
+- Eigentümer hat keine Programmierkenntnisse: Deutsch, einfache Worte, ein Schritt nach dem anderen.
+- Statische PWA, GitHub Pages aus Zweig `main`, Ordner `/`. `index.html` ist die ursprüngliche HTML-App, `pwa.js` die Installations-/Update-/Übernahme-Schicht, `sw.js` der Offline-Speicher.
+- Aussehen und Funktionen beibehalten, nur gewünschte Änderungen umsetzen.
+- localStorage-Schlüssel `fuchs_boule_app_v1` und Backup-Format (version 1) nie ohne Migration ändern: Andere Personen haben Daten darin.
+- Bei jedem Update die Version in `pwa.js` UND `sw.js` erhöhen, sonst kommt es auf den Geräten nicht an.
+- Nach der Weitergabe an andere die Web-Adresse nicht mehr ändern: Eine neue Adresse hat einen leeren Speicher.
+- Falls das Repository öffentlich ist: nie Backups oder echte Spielernamen einchecken.
+- `zentrale.js`: Fuchs oben links (Tippfolge 3–2–1), PIN, Fuchs-Zentrale, Test-Zentrale und Info-Seiten. `STAND` und `NEU` bei jedem Update anpassen, Info-Texte aktuell halten.
+- PIN und Signierschlüssel sind dieselben wie bei der Boule Arena. Hier stehen nur PIN-Prüfsumme und öffentlicher Schlüssel. PIN, privaten Schlüssel und `.bau`-Dateien nie einchecken und nicht im Chat erfragen.
+- Testdatei: Änderungen einbauen, Version NICHT erhöhen (sie muss zur installierten Version passen), dann `tools/testdatei.py`. Veröffentlichen erst nach ausdrücklichem Go des Eigentümers.

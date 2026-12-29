@@ -1,0 +1,4 @@
+*.bau
+*key*.json
+*Backup*.json
+__pycache__/
