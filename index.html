@@ -194,9 +194,9 @@
 
   .teamActions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
   .swapBtn{border:none;border-radius:12px;background:#e0f2fe;color:#075985;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer}
-  .swapOverlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:80;padding:18px}
+  .swapOverlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:80;padding:12px}
   .swapOverlay.show{display:flex}
-  .swapCard{width:min(560px,94vw);background:#fff;border-radius:22px;padding:18px;border:1px solid var(--line);box-shadow:0 24px 60px rgba(15,23,42,.24)}
+  .swapCard{width:min(560px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;box-sizing:border-box;background:#fff;border-radius:22px;padding:16px;border:1px solid var(--line);box-shadow:0 24px 60px rgba(15,23,42,.24)}
   .swapTop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
   .swapTitle{font-size:22px;font-weight:800;margin:0}
   .swapText{font-size:15px;color:var(--muted);line-height:1.45}
@@ -207,12 +207,16 @@
   .benchTitle{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px}
   .benchList{display:flex;flex-wrap:wrap;gap:6px}
   .benchChip{padding:6px 10px;border-radius:999px;background:#f1f5f9;border:1px solid var(--line);font-size:12px;font-weight:700}
-  .swapGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
-  .swapList{display:grid;gap:8px}
-  .swapOption{border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:700;cursor:pointer;text-align:left}
+  .swapBody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:10px}
+  .swapTeams{display:grid;grid-template-columns:1fr 1fr;gap:10px}.swapTeams.eins{grid-template-columns:1fr}.swapTeams>div>b{display:block;font-size:14px;color:#1d4ed8;margin-bottom:6px}.swapTeams>div+div>b{color:#c2410c}
+  .swapList{display:grid;gap:7px}.swapList.ersatz{grid-template-columns:repeat(3,minmax(0,1fr))}.swapBody h3{font-size:14px;color:#475569;margin:12px 0 6px}.swapBody h3:first-child{margin-top:0}
+  .swapOption{min-width:0;min-height:44px;border:1px solid #93b4f5;background:#eff6ff;color:#1e3a8a;border-radius:11px;padding:6px 8px;font-family:inherit;font-size:15px;font-weight:700;line-height:1.2;overflow-wrap:anywhere;cursor:pointer;text-align:center}
+  .swapMehr{width:100%;min-height:44px;margin-top:10px;border:1px dashed #1d4ed8;border-radius:11px;background:#fff;color:#1d4ed8;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .swapFazit{margin-top:10px;padding:9px 10px;border-radius:11px;background:#f1f5f9;font-size:15px;font-weight:700;text-align:center;overflow-wrap:anywhere}.swapFazit .raus{color:#991b1b}.swapFazit .rein{color:#166534}
   .swapOption.selected{background:#dcfce7;border-color:#16a34a;color:#166534}
-  .swapOption.selectedOut{background:#fee2e2;border-color:#dc2626;color:#991b1b}
-  .swapActions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+  .swapActions{display:flex;gap:10px;margin-top:10px}.swapActions button{flex:1;min-height:48px;font-family:inherit}.swapActions [hidden]{display:none}.swapOkBtn:disabled{opacity:.45;cursor:default}
+  /* Kein Fenster darf höher als der Bildschirm werden, sonst sind seine Knöpfe unerreichbar. */
+  .noteCard,.confirmCard,.scoreCard,#customDeleteConfirmOverlay .customDeleteConfirmCard,#playerNoteModal>div,#fuchsResumeOverlay .fuchs-resume-dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;box-sizing:border-box}
   .swapOkBtn,.swapCancelBtn{border:none;border-radius:14px;padding:12px 18px;font-size:15px;font-weight:800;cursor:pointer}
   .swapOkBtn{background:#16a34a;color:#fff}
   .swapCancelBtn{background:#e2e8f0;color:#334155}
@@ -5800,25 +5804,15 @@ body > .card:has(.historyToolbarRight){
 <div class="swapOverlay" id="swapOverlay" onclick="closeSwapModal(event)">
 <div class="swapCard" onclick="event.stopPropagation()">
 <div class="swapTop">
-<div class="swapTitle">Spieler wechseln</div>
-<button class="swapCloseBtn" onclick="forceCloseSwapModal()" type="button">✕</button>
+<div class="swapTitle" id="swapTitle">Wer geht raus?</div>
+<button aria-label="Schließen" class="swapCloseBtn" onclick="forceCloseSwapModal()" type="button">✕</button>
 </div>
-<div class="swapText" id="swapHelpText">
-      Wähle zuerst den Einwechselspieler aus der Spielerliste und danach den aktiven Spieler, der ausgewechselt werden soll.
-    </div>
-<div class="swapGrid">
-<div>
-<div class="label">Einwechselspieler</div>
-<div class="swapList" id="swapAvailableList"></div>
-</div>
-<div>
-<div class="label">Aktiven Spieler ersetzen</div>
-<div class="swapList" id="swapActiveList"></div>
-</div>
-</div>
+<div class="swapText" id="swapHelpText"></div>
+<div class="swapBody" id="swapBody"></div>
+<div class="swapFazit" id="swapFazit" role="status"></div>
 <div class="swapActions">
-<button class="swapCancelBtn" onclick="forceCloseSwapModal()" type="button">Abbrechen</button>
-<button class="swapOkBtn" onclick="confirmSwap()" type="button">OK</button>
+<button class="swapCancelBtn" id="swapBackBtn" onclick="swapBack()" type="button">Abbrechen</button>
+<button class="swapOkBtn" id="swapOkBtn" onclick="confirmSwap()" type="button">Wechseln</button>
 </div>
 </div>
 </div>
@@ -5897,6 +5891,7 @@ let currentNoteTargetType = 'active';
 let toastTimer = null;
 let selectedSwapInName = "";
 let selectedSwapOutName = "";
+let swapShowAll = false;
 let pendingConflictGameKey = null;
 
 function showToast(message){
@@ -7369,31 +7364,6 @@ function validateAndStartGame(){
 }
 
 
-function openSwapModal(){
-  const board = currentBoard();
-  if(board.mode === 1){
-    showToast('Wechsel gibt es nur in Doublette oder Triplette.');
-    return;
-  }
-  if(!boardHasData(board)){
-    showToast('Wechsel erst während eines laufenden Spiels möglich.');
-    return;
-  }
-  selectedSwapInName = "";
-  selectedSwapOutName = "";
-  renderSwapLists();
-  const overlay = document.getElementById('swapOverlay');
-  if(overlay) overlay.classList.add('show');
-}
-function closeSwapModal(e){
-  if(e.target && e.target.id === 'swapOverlay') forceCloseSwapModal();
-}
-function forceCloseSwapModal(){
-  const overlay = document.getElementById('swapOverlay');
-  if(overlay) overlay.classList.remove('show');
-}
-
-
 function getAvailableSwapNames(board){
   const activeNames = board.players.map(p => p.name).filter(Boolean);
   const benchNames = (board.bench || []).map(p => p.name).filter(Boolean);
@@ -7418,7 +7388,8 @@ function openSwapModal(){
   }
   selectedSwapInName = "";
   selectedSwapOutName = "";
-  renderSwapLists();
+  swapShowAll = false;
+  renderSwap();
   document.getElementById('swapOverlay').classList.add('show');
 }
 function closeSwapModal(e){
@@ -7430,48 +7401,44 @@ function forceCloseSwapModal(){
   selectedSwapInName = "";
   selectedSwapOutName = "";
 }
-function renderSwapLists(){
-  const board = currentBoard();
-  const available = getAvailableSwapNames(board);
-  const active = board.players.filter(p => p.name);
-  const availableRoot = document.getElementById('swapAvailableList');
-  const activeRoot = document.getElementById('swapActiveList');
-  if(!availableRoot || !activeRoot) return;
-
-  availableRoot.innerHTML = available.length
-    ? available.map((name,index) => `<button class="swapOption ${selectedSwapInName===name?'selected':''}" type="button" data-swap-in-index="${index}">${escapeHtml(name)}</button>`).join('')
-    : '<div class="modeHint">Keine weiteren Spieler verfügbar.</div>';
-
-  activeRoot.innerHTML = active.length
-    ? active.map((player,index) => `<button class="swapOption ${selectedSwapOutName===player.name?'selectedOut':''}" type="button" data-swap-out-index="${index}">${escapeHtml(player.name)}</button>`).join('')
-    : '<div class="modeHint">Keine aktiven Spieler vorhanden.</div>';
-
-  // Event-Handler erhalten echte Werte aus der Spielerliste, keine Code-Strings.
-  availableRoot.querySelectorAll('button[data-swap-in-index]').forEach(button => {
-    button.addEventListener('click',() => {
-      const name=available[Number(button.dataset.swapInIndex)];
-      if(name!==undefined) selectSwapIn(name);
-    });
-  });
-  activeRoot.querySelectorAll('button[data-swap-out-index]').forEach(button => {
-    button.addEventListener('click',() => {
-      const player=active[Number(button.dataset.swapOutIndex)];
-      if(player) selectSwapOut(player.name);
-    });
-  });
+// Schritt 1: Wer geht raus? Schritt 2: Wer kommt für ihn rein?
+function renderSwap(){
+  const board = currentBoard(), body = document.getElementById('swapBody'), second = !!selectedSwapOutName;
+  const options = (names,cls) => `<div class="swapList ${cls}">${names.map(n => `<button class="swapOption${n===selectedSwapInName?' selected':''}" type="button" aria-pressed="${n===selectedSwapInName}" data-name="${escapeHtml(n)}">${escapeHtml(n)}</button>`).join('')}</div>`;
+  document.getElementById('swapTitle').textContent = second ? `Wer kommt für ${selectedSwapOutName} rein?` : 'Wer geht raus?';
+  const help = document.getElementById('swapHelpText'), fazit = document.getElementById('swapFazit'), ok = document.getElementById('swapOkBtn');
+  document.getElementById('swapBackBtn').textContent = second ? 'Zurück' : 'Abbrechen';
+  ok.hidden = !second; ok.disabled = !selectedSwapInName; fazit.hidden = !second;
+  if(!second){
+    help.textContent = 'Diese Spieler sind gerade im Spiel. Tippe den an, der aufhört.';
+    const teams = [1,2].map(t => board.players.filter((p,i) => p.name && (Number(p.team) || (i < Number((board.teamSizes || [99])[0]) ? 1 : 2)) === t).map(p => p.name));
+    const filled = [1,2].filter(t => teams[t-1].length);
+    body.innerHTML = `<div class="swapTeams${filled.length<2?' eins':''}">${filled.map(t => `<div><b>Mannschaft ${t}</b>${options(teams[t-1],'')}</div>`).join('')}</div>`;
+  }else{
+    const names = getAvailableSwapNames(board), here = new Set(state.lineup.players.filter(p => state.lineup.present.includes(p.id)).map(playerNick));
+    const first = names.filter(n => here.has(n)), rest = names.filter(n => !here.has(n)), all = swapShowAll || !first.length;
+    help.textContent = names.length ? 'Tippe den Ersatzspieler an.' : 'Es ist kein weiterer Spieler im Spielerpool. Lege ihn zuerst unter „Aufstellung“ an.';
+    body.innerHTML = (first.length ? '<h3>Heute da</h3>' + options(first,'ersatz') : '')
+      + (!rest.length ? '' : all ? (first.length ? '<h3>Weitere Spieler</h3>' : '') + options(rest,'ersatz') : `<button class="swapMehr" type="button">Weitere Spieler zeigen (${rest.length})</button>`);
+    fazit.innerHTML = `<span class="raus">${escapeHtml(selectedSwapOutName)} raus</span>, ` + (selectedSwapInName ? `<span class="rein">${escapeHtml(selectedSwapInName)} rein</span>` : 'noch niemand gewählt');
+  }
+  body.querySelectorAll('[data-name]').forEach(b => b.addEventListener('click', () => {
+    if(second) selectedSwapInName = b.dataset.name; else { selectedSwapOutName = b.dataset.name; body.scrollTop = 0; }
+    renderSwap();
+  }));
+  body.querySelector('.swapMehr')?.addEventListener('click', () => { swapShowAll = true; renderSwap(); });
 }
-function selectSwapIn(name){
-  selectedSwapInName = name;
-  renderSwapLists();
-}
-function selectSwapOut(name){
-  selectedSwapOutName = name;
-  renderSwapLists();
+// Ein Schritt zurück, aus dem ersten Schritt heraus schließt sich das Fenster.
+function swapBack(){
+  if(!selectedSwapOutName) return forceCloseSwapModal();
+  selectedSwapOutName = selectedSwapInName = '';
+  swapShowAll = false;
+  renderSwap();
 }
 function confirmSwap(){
   const board = currentBoard();
   if(!selectedSwapInName){
-    showToast('Bitte zuerst einen Einwechselspieler auswählen.');
+    showToast('Bitte zuerst den Ersatzspieler antippen.');
     return;
   }
   if(!selectedSwapOutName){
@@ -7497,7 +7464,7 @@ function confirmSwap(){
 
   forceCloseSwapModal();
   render();
-  showToast('Spieler wurde gewechselt.');
+  showToast(outgoing.name + ' raus, ' + incoming.name + ' rein.');
 }
 
 
@@ -7647,7 +7614,7 @@ function sanitizeLineup(raw){
     id:m.id, type:m.type, club:CLUB_TEAMS.includes(m.club) ? m.club : 0, round:int(m.round), completed:!!m.completed, manual:[0,1].map(i => !!arr(m.manual)[i]),
     sent:/^game[1-4]$/.test(m.sent) ? m.sent : '', changed:!!m.changed,
     teams:LINEUP_SIZES[m.type].map((size,ti) => Array.from({length:size}, (_,i) => {
-      // Jeder nur einmal je Runde. Wer früher geht, bleibt in den schon gespielten Runden stehen.
+      // Jeder nur einmal je Begegnung (intern „round“). Wer früher geht, bleibt in den schon gespielten stehen.
       const id = arr(arr(m.teams)[ti])[i], key = int(m.round) + ':' + id;
       return ids.has(id) && !used.has(key) && used.add(key) ? id : null;
     }))

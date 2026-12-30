@@ -25,5 +25,6 @@
 - Kopfzeile: für alle vier Seiten gleich, wird in `zentrale.js` (`SEITEN`) gebaut. Die Knöpfe dürfen beim Seitenwechsel nicht springen, die aktuelle Seite ist grün.
 - Spieler werden nur im Spielerpool verwaltet, nicht in den Einstellungen (Wunsch des Eigentümers). Verschickte Aufstellungen ohne „FUCHS BOULE“ in der Überschrift.
 - Zurückgestellt: Regeln und Zählen beim Aushelfen in anderen Mannschaften. Historie und Statistik sollen nicht nach Mannschaft gefiltert werden.
-- Runden: `lineup.rounds` (Anzahl), `lineup.round` (gewählt), `round` je Spiel. In einer Runde ist jeder nur einmal einsetzbar, in der nächsten wieder frei. Verschicken: Runde oder ganzer Tag, Übernahme ins Setup nur je Runde (vier Plätze).
+- Begegnungen (in den Daten „round“, in der Anzeige immer „1. Begegnung“, Wunsch des Eigentümers): `lineup.rounds` (Anzahl), `lineup.round` (gewählt), `round` je Spiel. In einer Begegnung ist jeder nur einmal einsetzbar, in der nächsten wieder frei. Verschicken: Begegnung oder ganzer Tag, immer nur die gerade gefilterten Mannschaften. Übernahme ins Setup nur je Begegnung (vier Plätze).
 - Filter: „Vereinsspieler“ allein zeigt alle, zusammen mit Mannschaften zusätzlich nur die ohne feste Mannschaft. Er filtert auch die Spiele.
+- „Zurück“-Taste (nur Android, `pwa.js`): schließt das oberste Fenster. Neue Fenster in die Liste `WINDOWS` eintragen, `dialog()` ist schon dabei. Jedes Fenster muss in den Bildschirm passen und scrollen.

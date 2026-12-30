@@ -35,6 +35,32 @@
     o.append(c);document.body.append(o);return o;
   }
 
+  /* ---------- „Zurück“-Taste (Android) ----------
+     Ist ein Fenster offen, schließt sie nur dieses. Sonst warnt sie einmal, bevor die App endet.
+     Dafür liegt immer ein Eintrag im Verlauf, der beim Zurückgehen verbraucht wird. */
+  if(isAndroid){
+    const hit=s=>()=>document.querySelector(s)?.click(),call=f=>()=>window[f]();
+    const WINDOWS=[ // oberstes zuerst
+      ['#fuchsResumeOverlay',hit('#fuchsResumeLater')],
+      ['.pwaOverlay',o=>{const all=[...o.querySelectorAll('.pwaCard>.pwaBtn')];(all.find(b=>/^(Abbrechen|Schließen|Später|Verstanden$)/.test(b.textContent))||all.at(-1))?.click()}],
+      ['#playerNoteModal',call('closePlayerNoteModal')],['#historyPlayerModal',hit('#historyPlayerModalClose')],
+      ['#historyPlayerShareOverlay',call('closeHistoryPlayerShareModal')],['#customDeleteConfirmOverlay',call('closeDeleteConfirm')],
+      ['#scoreEntryOverlay',call('forceCloseScoreEntry')],['#scorePromptOverlay',call('forceCloseScorePrompt')],
+      ['#swapOverlay',call('swapBack')],['#confirmOverlay',call('cancelConflictStart')],
+      ['#noteOverlay',call('forceCloseNoteModal')],['#settingsOverlay',call('forceCloseSettings')]];
+    const open=()=>WINDOWS.flatMap(([s,close])=>[...document.querySelectorAll(s)].reverse().filter(o=>getComputedStyle(o).display!=='none').map(o=>()=>close(o)));
+    let depth=history.state?.fuchsZurueck||0;
+    const arm=()=>{const want=Math.max(1,open().length);while(depth<want)history.pushState({fuchsZurueck:++depth},'')};
+    document.addEventListener('click',()=>setTimeout(arm,0),true);
+    window.addEventListener('popstate',e=>{
+      depth=e.state?.fuchsZurueck||0;
+      const top=open()[0];
+      if(top)top();
+      else if(depth)history.go(-depth);
+      else showToast('Noch einmal „Zurück“ beendet die App.');
+    });
+  }
+
   /* ---------- Installation ---------- */
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
   window.addEventListener('appinstalled',()=>{installEvent=null;showToast('App wurde installiert.')});

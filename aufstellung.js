@@ -20,7 +20,7 @@
   .aPos{flex:none;display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;font-size:11px;font-style:normal;font-weight:800;background:#e2e8f0;color:#334155}.aPos.L{background:#bbf7d0;color:#166534}.aPos.M{background:#fde68a;color:#854d0e}.aPos.S{background:#fecaca;color:#991b1b}
   .aFrei{position:sticky;top:0;z-index:6;margin:0 -12px;padding:6px 12px 8px;background:#fff;border-bottom:1px solid #dbe4ef}.aFreiKopf{display:flex;align-items:center;gap:6px}.aFrei.viele{position:static}#lineupView .viele .aWahl button{touch-action:manipulation}
   .aWahl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px}#lineupView .aWahl button{min-width:0;height:37px;border:1px solid #93b4f5;border-radius:9px;background:#eff6ff;color:#1e3a8a;padding:1px 3px;font-weight:700;line-height:1.15;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.aWahl span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.aWahl small{display:block;font-size:10px;font-weight:600;color:#475569}#lineupView .aWahl .an{background:#2563eb;border-color:#2563eb;color:#fff}.aWahl .an small{color:#fff}
-  .aRunden{display:flex;gap:5px;overflow-x:auto;margin-bottom:8px}.aRunden button{flex:none;min-height:40px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#334155;padding:3px 11px;font-size:13px;font-weight:800;line-height:1.1}.aRunden small{display:block;font-size:10px;font-weight:600}.aRunden [aria-pressed=true]{background:#1e3a8a;border-color:#1e3a8a;color:#fff}.aRunden .neu{border-style:dashed;color:#1d4ed8}
+  .aRunden{display:flex;gap:5px;overflow-x:auto;margin-bottom:8px}.aRunden button{flex:none;min-height:40px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#334155;padding:3px 11px;font-size:13px;font-weight:800;line-height:1.1}.aRunden small{display:block;font-size:10px;font-weight:600}.aRunden [aria-pressed=true]{background:#1e3a8a;border-color:#1e3a8a;color:#fff}.aRunden{position:relative}.aRunden [data-a=rundeweg]{position:sticky;right:0;margin-left:auto;box-shadow:-6px 0 6px #fff}.aRunden .neu{border-style:dashed;color:#1d4ed8}
   .aSpiele{display:grid;gap:8px;margin-top:10px}.aSpiel{border:1px solid #cbd5e1;border-radius:13px;padding:8px;background:#fff}.aKopf{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800}.aKopf>span:first-child{flex:1;min-width:0}.aKopf small{font-size:12.5px;font-weight:600;color:#475569}
   .aDuell{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;margin-top:6px;text-align:left}.aDuell>em{align-self:center;font-style:normal;font-size:10.5px;font-weight:700;color:#475569}
   .aTeam{border:2px dashed #93b4f5;border-radius:11px;padding:5px;background:#f8fbff}.aTeam.zwei{border-color:#fdba74;background:#fffaf5}.aTeam.ueber{border-style:solid;background:#dbeafe}.aTeam>b{display:block;padding:0 2px;font-size:12px}
@@ -54,7 +54,7 @@
   <div class="aFilter" role="group" aria-label="Nach Mannschaft filtern"><button type="button" data-filter="0"><small>Vereins&shy;spieler</small></button>${CLUB.map(n=>`<button type="button" data-filter="${n}">${n}.<small>Mannschaft</small></button>`).join('')}</div>
   <section data-seite="da" class="card"><h2>Wer ist heute da?</h2>
    <div class="aBar"><span class="aCount" id="auf_da"></span><button class="aBtn k" data-a="neu" type="button">Neuer Spieltag</button></div><div class="aDa" id="auf_liste"></div><button class="aBtn p w" style="margin-top:12px" data-a="weiter" type="button">Weiter zu den Mannschaften →</button></section>
-  <section data-seite="teams" class="card"><div class="aRunden" id="auf_runden" role="group" aria-label="Runde wählen"></div>
+  <section data-seite="teams" class="card"><div class="aRunden" id="auf_runden" role="group" aria-label="Begegnung wählen"></div>
    <div class="aFrei"><div class="aFreiKopf"><div class="aRollen" id="auf_rollen"></div><button class="aBtn b k" data-a="spiel" type="button">+ Spiel</button></div><div id="auf_wahl"></div></div><div class="aSpiele" id="auf_spiele"></div>
    <div id="auf_fertig"></div><div class="aZwei" style="margin-top:12px"><button class="aBtn g" data-a="teilen" type="button">Aufstellung verschicken</button><button class="aBtn p" data-a="setup" type="button">Ins Setup übernehmen</button></div><button class="aBtn w" style="margin-top:8px" data-a="leeren" id="auf_leeren" type="button"></button></section>
   <section data-seite="pool"><div class="card"><div class="aBar"><h2 style="margin:0">Spielerpool</h2><span class="aCount" id="auf_anzahl"></span></div>
@@ -79,13 +79,13 @@
   const badge=r=>r==='Spieler'?'<i class="aPos">•</i>':`<i class="aPos ${LETTER[r]}">${LETTER[r]}</i>`;
   const roles=p=>p.roles.map(r=>LETTER[r]).join('/')||'–';
   const buzz=ms=>{try{navigator.vibrate?.(ms)}catch(e){}};
-  const now=()=>L().matches.filter(m=>m.round===L().round); // Spiele der gewählten Runde
+  const now=()=>L().matches.filter(m=>m.round===L().round); // Spiele der gewählten Begegnung (in den Daten „round“)
   const slots=id=>L().matches.flatMap(m=>m.teams.flatMap((team,t)=>team.includes(id)?[{m,t,i:team.indexOf(id)}]:[]));
   const slotOf=id=>slots(id).find(s=>s.m.round===L().round)||null;
-  // Jede Mannschaft zählt ihre Spiele in jeder Runde selbst.
+  // Jede Mannschaft zählt ihre Spiele in jeder Begegnung selbst.
   const number=m=>L().matches.filter(x=>x.club===m.club&&x.round===m.round).indexOf(m)+1;
   const title=m=>(m.club?clubName(m.club)+' · ':'')+'Spiel '+number(m);
-  const place=m=>(L().rounds>1?'Runde '+m.round+' · ':'')+title(m);
+  const place=m=>(L().rounds>1?m.round+'. Begegnung · ':'')+title(m);
   const touched=m=>{m.changed=true};
   function save(){state.playerLibrary=L().players.map(playerNick);const ok=savePersistentData();draw();return ok}
   function takeOut(id,list=slots(id).filter(s=>s.m.round===L().round)){list.forEach(s=>{s.m.teams[s.t][s.i]=null;if(s.m.teams[s.t].every(x=>x===null))s.m.manual[s.t]=false;touched(s.m)})}
@@ -154,7 +154,8 @@
     if(tab==='teams'){
       const {rounds,round}=L(),mine=now(),used=new Set(mine.flatMap(m=>m.teams.flat())),all=players.filter(p=>present.includes(p.id)&&!used.has(p.id)),open=all.filter(visible);
       const kind=n=>{const k=[...new Set(matches.filter(m=>m.round===n).map(m=>m.type))];return k.length>1?'gemischt':k[0]||'leer'};
-      $('auf_runden').innerHTML=Array.from({length:rounds},(_,i)=>`<button type="button" data-runde="${i+1}" aria-pressed="${i+1===round}">Runde ${i+1}<small>${kind(i+1)}</small></button>`).join('')+'<button type="button" class="neu" data-a="runde">+ Runde</button>'+(rounds>1?`<button type="button" data-a="rundeweg" aria-label="Runde ${round} löschen">🗑️</button>`:'');
+      $('auf_runden').innerHTML=Array.from({length:rounds},(_,i)=>`<button type="button" data-runde="${i+1}" aria-pressed="${i+1===round}">${i+1}. Begegnung<small>${kind(i+1)}</small></button>`).join('')+'<button type="button" class="neu" data-a="runde">+ Begegnung</button>'+(rounds>1?`<button type="button" data-a="rundeweg" aria-label="${round}. Begegnung löschen">🗑️</button>`:'');
+      {const box=$('auf_runden'),an=box.querySelector('[aria-pressed=true]');if(an.offsetLeft<box.scrollLeft||an.offsetLeft+an.offsetWidth+55>box.scrollLeft+box.clientWidth)box.scrollLeft=an.offsetLeft-60}
       // Sehr viele Freie: Liste scrollt mit und wird erst nach kurzem Halten gezogen, sonst füllt sie den Bildschirm.
       $('auf_wahl').parentElement.classList.toggle('viele',open.length>24);
       $('auf_rollen').innerHTML=`<span class="alle">${open.length} frei</span>`+LINEUP_ROLES.map(r=>`<span class="${LETTER[r]}" aria-label="${r}: ${open.filter(p=>p.roles.includes(r)).length}">${open.filter(p=>p.roles.includes(r)).length} ${LETTER[r]}</span>`).join('');
@@ -167,11 +168,11 @@
       $('auf_spiele').innerHTML=seenGames.filter(m=>!m.completed).map(m=>`<div class="aSpiel"><div class="aKopf"><span>${title(m)} <small>${m.type}</small></span><button class="aSymb aMuell" data-entf="${m.id}" type="button" aria-label="${title(m)} löschen">🗑️</button></div><div class="aDuell">${team(m,m.teams[0],0)}<em>gegen</em>${team(m,m.teams[1],1)}</div><button class="aBtn g k w" style="margin-top:7px" data-fertig="${m.id}" type="button">✓ Spiel fertig</button></div>`).join('')
         +(hidden?`<button type="button" class="aMehr" data-alle="1">${hidden===1?'1 weiteres Spiel':hidden+' weitere Spiele'} anderer Auswahl zeigen</button>`:'');
       $('auf_fertig').innerHTML=(done.length?'<h3>Fertige Spiele</h3>':'')+done.map(m=>`<div class="aFertig"><div class="aKopf"><span>${title(m)} <small>${m.type}</small></span><button class="aSymb" data-auf="${m.id}" type="button" aria-label="${title(m)} bearbeiten">✏️</button></div><div class="aZwei">${m.teams.map((ids,t)=>`<div><b>Team ${TEAM[t]}</b>${ids.map((id,i)=>`<p>${badge(SLOTS[ids.length][i])}<span>${id===null?'–':esc(playerNick(byId.get(id)))}</span></p>`).join('')}</div>`).join('')}</div>${m.sent?`<div class="aSent">${m.changed?'Seit der Übernahme in Setup-Spiel '+m.sent.slice(4)+' geändert.':'✓ Übernommen als Setup-Spiel '+m.sent.slice(4)}</div>`:''}</div>`).join('');
-      $('auf_leeren').textContent=rounds>1?'Runde '+round+' leeren':'Teams leeren';
+      $('auf_leeren').textContent=rounds>1?round+'. Begegnung leeren':'Teams leeren';
     }
     if(tab==='pool'){
       $('auf_anzahl').textContent=players.length+' / '+MAX_POOL;
-      $('auf_pool').innerHTML=seen.map(p=>{const full=(p.first+' '+p.last).trim(),n=playerNick(p);return `<div class="aZeile"><div><b>${esc(n)}</b> ${clubBadge(p)}<small>${full!==n?esc(full)+' · ':''}${p.roles.join(', ')||'Position offen'}</small></div><button class="aSymb aI${p.note?' voll':''}" data-info="${p.id}" type="button" aria-label="Info zu ${esc(n)}">i</button><button class="aSymb" data-bearb="${p.id}" type="button" aria-label="${esc(n)} bearbeiten">✏️</button><button class="aSymb aMuell" data-loesch="${p.id}" type="button" aria-label="${esc(n)} löschen">🗑️</button></div>`}).join('')||`<p class="aHint">${players.length?'In dieser Auswahl ist noch niemand. Tippe auf „Vereinsspieler“, dann bei einem Spieler auf den Stift und kreuze die Mannschaft an.':'Der Spielerpool ist noch leer.'}</p>`;
+      $('auf_pool').innerHTML=seen.map(p=>{const full=(p.first+' '+p.last).trim(),n=playerNick(p);return `<div class="aZeile"><div><b>${esc(n)}</b> ${clubBadge(p)}${full!==n?`<small>${esc(full)}</small>`:''}<small>${p.roles.join(', ')||'Position offen'}</small></div><button class="aSymb aI${p.note?' voll':''}" data-info="${p.id}" type="button" aria-label="Info zu ${esc(n)}">i</button><button class="aSymb" data-bearb="${p.id}" type="button" aria-label="${esc(n)} bearbeiten">✏️</button><button class="aSymb aMuell" data-loesch="${p.id}" type="button" aria-label="${esc(n)} löschen">🗑️</button></div>`}).join('')||`<p class="aHint">${players.length?'In dieser Auswahl ist noch niemand. Tippe auf „Vereinsspieler“, dann bei einem Spieler auf den Stift und kreuze die Mannschaft an.':'Der Spielerpool ist noch leer.'}</p>`;
     }
   }
 
@@ -179,24 +180,24 @@
   const show=t=>{tab=t;selected=null;draw();window.scrollTo(0,0)};
   function newDay(){
     if(!L().matches.length&&!L().present.length&&L().rounds===1)return;
-    if(!confirm('Neuen Spieltag beginnen? Anwesenheit und alle Runden werden geleert. Spielerpool, Setup und Historie bleiben.'))return;
+    if(!confirm('Neuen Spieltag beginnen? Anwesenheit und alle Begegnungen werden geleert. Spielerpool, Setup und Historie bleiben.'))return;
     Object.assign(L(),{matches:[],present:[],rounds:1,round:1});selected=null;save();
   }
   function clearRound(){
     const n=now().length;if(!n)return;
-    if(!confirm(`${L().rounds>1?'Runde '+L().round+' leeren':'Teams leeren'}? ${n===1?'1 Spiel wird':n+' Spiele werden'} gelöscht, auch fertige und die anderer Mannschaften. Setup und Historie bleiben.`))return;
+    if(!confirm(`${L().rounds>1?L().round+'. Begegnung leeren':'Teams leeren'}? ${n===1?'1 Spiel wird':n+' Spiele werden'} gelöscht, auch fertige und die anderer Mannschaften. Setup und Historie bleiben.`))return;
     L().matches=L().matches.filter(m=>m.round!==L().round);selected=null;save();
   }
   function dropRound(){
     const n=L().round,own=now().length;
-    if(own&&!confirm(`Runde ${n} mit ${own===1?'1 Spiel':own+' Spielen'} löschen?`))return;
+    if(own&&!confirm(`${n}. Begegnung mit ${own===1?'1 Spiel':own+' Spielen'} löschen?`))return;
     L().matches=L().matches.filter(m=>m.round!==n);L().matches.forEach(m=>{if(m.round>n)m.round--});
     L().rounds--;L().round=Math.min(n,L().rounds);selected=null;save();
   }
   const newGame=(type,club,round)=>({id:nextPoolId(L().matches),type,club,round,completed:false,manual:[false,false],sent:'',changed:false,teams:LINEUP_SIZES[type].map(n=>Array(n).fill(null))});
-  // In einer neuen Runde sind alle Anwesenden wieder frei.
+  // In einer neuen Begegnung sind alle Anwesenden wieder frei.
   function addRound(){
-    if(L().rounds>=MAX_ROUNDS){showToast('Mehr als '+MAX_ROUNDS+' Runden gehen nicht.');return}
+    if(L().rounds>=MAX_ROUNDS){showToast('Mehr als '+MAX_ROUNDS+' Begegnungen gehen nicht.');return}
     const from=[...new Set(L().matches.map(m=>m.round))].sort((a,b)=>b-a);
     const make=n=>{
       const round=++L().rounds,gone=new Set();
@@ -206,14 +207,14 @@
       if(gone.size)showToast('Nicht mehr da und deshalb frei gelassen: '+[...gone].map(id=>playerNick(player(id))).join(', '));
     };
     if(!from.length)return make(0);
-    dialog('Neue Runde','<p>In der neuen Runde sind alle Anwesenden wieder frei. Du kannst auch die Teams einer früheren Runde übernehmen und dann ändern.</p>',[
-      ['Leere Runde',close=>{close();make(0)},true],
-      ...from.map(n=>[`Wie Runde ${n} (${[...new Set(L().matches.filter(m=>m.round===n).map(m=>m.type))].join(', ')})`,close=>{close();make(n)}]),['Abbrechen',close=>close()]]);
+    dialog('Neue Begegnung','<p>In der neuen Begegnung sind alle Anwesenden wieder frei. Du kannst auch die Teams einer früheren Begegnung übernehmen und dann ändern.</p>',[
+      ['Leere Begegnung',close=>{close();make(0)},true],
+      ...from.map(n=>[`Wie ${n}. Begegnung (${[...new Set(L().matches.filter(m=>m.round===n).map(m=>m.type))].join(', ')})`,close=>{close();make(n)}]),['Abbrechen',close=>close()]]);
   }
   // Die zuerst angetippte Mannschaft bekommt das Spiel, weitere sind meist nur zum Aushelfen dazugeholt.
   function addGame(){
     const clubs=chosen();
-    const o=dialog('Welches Spiel?',`${clubs.length>1?`<label class="aZiel">Für welche Mannschaft?<select>${clubs.map(n=>`<option value="${n}">${clubName(n)}</option>`).join('')}</select></label>`:`<p>${clubs.length?'Für die '+clubName(clubs[0]):'Für den Verein'}${L().rounds>1?', Runde '+L().round:''}</p>`}<div class="aArten">${Object.entries(LINEUP_SIZES).map(([k,[a,b]])=>`<button type="button" data-k="${k}">${k}<small>${a} gegen ${b}</small></button>`).join('')}</div>`,[['Abbrechen',close=>close()]]);
+    const o=dialog('Welches Spiel?',`${clubs.length>1?`<label class="aZiel">Für welche Mannschaft?<select>${clubs.map(n=>`<option value="${n}">${clubName(n)}</option>`).join('')}</select></label>`:`<p>${clubs.length?'Für die '+clubName(clubs[0]):'Für den Verein'}${L().rounds>1?', '+L().round+'. Begegnung':''}</p>`}<div class="aArten">${Object.entries(LINEUP_SIZES).map(([k,[a,b]])=>`<button type="button" data-k="${k}">${k}<small>${a} gegen ${b}</small></button>`).join('')}</div>`,[['Abbrechen',close=>close()]]);
     o.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
       const club=clubs.length>1?+o.querySelector('select').value:clubs[0]||0;
       o.remove();L().matches.push(newGame(b.dataset.k,club,L().round));save();
@@ -234,13 +235,13 @@
     runde:v=>{L().round=+v;selected=null;save()},alle:()=>{filter.clear();filter.add(0);draw()},
     tab:v=>show(v),a:v=>actions[v](),
     da:v=>{if(!L().present.includes(+v)){L().present.push(+v);save()}},
-    // Ab der gewählten Runde heraus, frühere Runden bleiben: Wer mittags geht, hat morgens gespielt.
+    // Ab der gewählten Begegnung heraus, frühere bleiben: Wer mittags geht, hat morgens gespielt.
     weg:v=>{
       if(!L().present.includes(+v))return;
       const s=slots(+v),later=s.filter(x=>x.m.round>=L().round),done=later.filter(x=>x.m.completed),before=[...new Set(s.filter(x=>x.m.round<L().round).map(x=>x.m.round))];
       if(done.length&&!confirm(`${playerNick(player(+v))} steht in einer fertigen Aufstellung (${done.map(x=>place(x.m)).join(', ')}). Trotzdem auf „nicht da“ setzen?`))return;
       takeOut(+v,later);L().present=L().present.filter(x=>x!==+v);save();
-      if(before.length)showToast('Bleibt in Runde '+before.join(', ')+' eingetragen.');
+      if(before.length)showToast('Bleibt eingetragen in: '+before.map(n=>n+'. Begegnung').join(', '));
     },
     wahl:v=>{selected=selected===+v?null:+v;buzz(35);draw()},
     raus:v=>{takeOut(+v);if(selected===+v)selected=null;save()},
@@ -355,7 +356,11 @@
   function exportPool(){
     if(!L().players.length){showToast('Der Spielerpool ist noch leer.');return}
     warnNotes(()=>{
-      const name='FUCHS_Boule_Spieldaten_'+localHistoryDate(new Date())+'.json';
+      // Laufende Nummer je Tag und Gerät, damit die neueste Datei sofort zu erkennen ist.
+      const day=localHistoryDate(new Date()),key=APP_STORAGE_KEY+'_poolnummer';
+      let last={};try{last=JSON.parse(localStorage.getItem(key))||{}}catch(e){}
+      const nr=last.day===day&&last.nr>0?last.nr+1:1;try{localStorage.setItem(key,JSON.stringify({day,nr}))}catch(e){}
+      const name=`Spielanalyse-Spielerpool_${day}_${String(nr).padStart(2,'0')}.json`;
       const file=new File([JSON.stringify({app:'FUCHS_Boule-Spielerpool',version:1,exportedAt:new Date().toISOString(),players:L().players},null,2)],name,{type:'application/json'});
       if(shareFile(file))return;
       const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
@@ -387,15 +392,13 @@
   };
 
   /* ---------- Verschicken ---------- */
+  // Verschickt wird, was die Knöpfe oben gerade zeigen.
   function shareLineup(){
-    const done=L().matches.filter(m=>m.completed),clubs=[...CLUB,0].filter(n=>done.some(m=>m.club===n)),rounds=[...new Set(done.map(m=>m.round))].sort((a,b)=>a-b);
-    if(!done.length){showToast('Noch keine fertige Aufstellung. Tippe zuerst auf „Spiel fertig“.');return}
-    if(clubs.length===1&&rounds.length===1)return send(done);
-    const only=chosen().length===1&&clubs.includes(chosen()[0])?chosen()[0]:'';
-    const o=dialog('Aufstellung verschicken',`<label class="aZiel">Welche Runde?<select data-w="r"><option value="">Ganzer Spieltag</option>${rounds.map(n=>`<option value="${n}"${n===L().round?' selected':''}>Runde ${n}</option>`).join('')}</select></label><label class="aZiel">Für wen?<select data-w="c"><option value="">Alle Mannschaften</option>${clubs.map(n=>`<option value="${n}"${n===only?' selected':''}>${clubName(n)}</option>`).join('')}</select></label><p role="status" style="color:#991b1b;font-weight:700"></p>`,[['Verschicken',close=>{
-      const [r,c]=['r','c'].map(k=>o.querySelector(`[data-w=${k}]`).value),list=done.filter(m=>(!r||m.round===+r)&&(c===''||m.club===+c));
-      if(!list.length){o.querySelector('[role=status]').textContent='Dafür gibt es noch kein fertiges Spiel.';return}
-      close();send(list);
+    const all=L().matches.filter(m=>m.completed),done=all.filter(shown),rounds=[...new Set(done.map(m=>m.round))].sort((a,b)=>a-b);
+    if(!done.length){showToast(all.length?'In dieser Auswahl ist noch kein Spiel fertig.':'Noch keine fertige Aufstellung. Tippe zuerst auf „Spiel fertig“.');return}
+    if(rounds.length===1)return send(done);
+    const o=dialog('Aufstellung verschicken',`<label class="aZiel">Welche Begegnung?<select><option value="">Ganzer Spieltag</option>${rounds.map(n=>`<option value="${n}"${n===L().round?' selected':''}>${n}. Begegnung</option>`).join('')}</select></label>`,[['Verschicken',close=>{
+      const n=+o.querySelector('select').value;close();send(done.filter(m=>!n||m.round===n));
     },true],['Abbrechen',close=>close()]]);
   }
   function send(list){
@@ -406,7 +409,7 @@
         if(lines.length)lines.push('');
         club=m.club;round=null;lines.push(club?`*SPIELAUFSTELLUNG ${club}. MANNSCHAFT*`:'*SPIELAUFSTELLUNG*');
       }else if(m.round===round)lines.push('────────────────────');
-      if(m.round!==round){round=m.round;if(L().rounds>1)lines.push('',`*RUNDE ${round}*`)}
+      if(m.round!==round){round=m.round;if(L().rounds>1)lines.push('',`*${round}. BEGEGNUNG*`)}
       lines.push(`*SPIEL ${number(m)} – ${m.type.toUpperCase()}*`);
       // Steht der Gegner nicht in der App, zeigt die Nachricht nur die eigenen Spieler.
       const both=m.teams.every(team=>team.some(id=>id!==null));
@@ -426,9 +429,9 @@
   /* ---------- Übernahme ins Setup ---------- */
   const prepared=b=>(b.players||[]).some(p=>p.name);
   function openTransfer(){
-    // Immer die gewählte Runde, die gerade gezeigten Mannschaften zuerst.
+    // Immer die gewählte Begegnung, die gerade gezeigten Mannschaften zuerst.
     const ready=now().filter(m=>m.completed),done=[...ready.filter(shown),...ready.filter(m=>!shown(m))];
-    if(!done.length){showToast('In dieser Runde ist noch kein Spiel fertig. Tippe zuerst auf „Spiel fertig“.');return}
+    if(!done.length){showToast('In dieser Begegnung ist noch kein Spiel fertig. Tippe zuerst auf „Spiel fertig“.');return}
     const boards=state.boards,taken=new Set(),pick=new Map();
     // Vorschlag: gleiche Spielnummer, sonst das nächste leere Spiel. Vorbereitetes wird nie von selbst ersetzt.
     done.filter(m=>m.sent).forEach(m=>{const ok=m.changed&&!boardHasData(boards[m.sent])&&!taken.has(m.sent);pick.set(m,ok?m.sent:'');if(ok)taken.add(m.sent)});
@@ -438,7 +441,7 @@
     });
     const label=k=>'Spiel '+k.slice(4)+(boardHasData(boards[k])?' – läuft, gesperrt':prepared(boards[k])?' – vorbereitet, wird ersetzt':' – frei');
     const names=t=>t.filter(x=>x!==null).map(x=>esc(playerNick(player(x)))).join(', ')||'–';
-    const o=dialog('Ins Setup übernehmen',`<p>${L().rounds>1?'<b>Runde '+L().round+'.</b> ':''}Wohin sollen die Aufstellungen? Laufende Spiele werden nie überschrieben.</p>${done.map(m=>`<label class="aZiel"><b>${title(m)} · ${m.type}</b><br>${names(m.teams[0])} <b>gegen</b> ${names(m.teams[1])}<select data-m="${m.id}"><option value="">Nicht übernehmen</option>${GAMES.map(k=>`<option value="${k}"${boardHasData(boards[k])?' disabled':''}${pick.get(m)===k?' selected':''}>${label(k)}</option>`).join('')}</select></label>`).join('')}<p role="status" style="color:#991b1b;font-weight:700"></p>`,[['Übernehmen',close=>{
+    const o=dialog('Ins Setup übernehmen',`<p>${L().rounds>1?'<b>'+L().round+'. Begegnung:</b> ':''}Wohin sollen die Aufstellungen? Laufende Spiele werden nie überschrieben.</p>${done.map(m=>`<label class="aZiel"><b>${title(m)} · ${m.type}</b><br>${names(m.teams[0])} <b>gegen</b> ${names(m.teams[1])}<select data-m="${m.id}"><option value="">Nicht übernehmen</option>${GAMES.map(k=>`<option value="${k}"${boardHasData(boards[k])?' disabled':''}${pick.get(m)===k?' selected':''}>${label(k)}</option>`).join('')}</select></label>`).join('')}<p role="status" style="color:#991b1b;font-weight:700"></p>`,[['Übernehmen',close=>{
       const jobs=[...o.querySelectorAll('select')].filter(s=>s.value).map(s=>[match(+s.dataset.m),s.value]),status=o.querySelector('[role=status]');
       if(!jobs.length){status.textContent='Bitte mindestens ein Spiel auswählen.';return}
       if(new Set(jobs.map(j=>j[1])).size!==jobs.length){status.textContent='Zwei Aufstellungen haben dasselbe Ziel. Bitte ändern.';return}
