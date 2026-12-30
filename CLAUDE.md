@@ -14,7 +14,7 @@
 - Impressum und Datenschutz stehen in `zentrale.js` (`LEGAL`). Name, Anschrift und E-Mail sind dieselben wie in Boule Arena und Mein Gehalt: bei Änderungen alle anpassen.
 - Nach jeder Veröffentlichung dem Eigentümer eine aktualisierte `Boule_Spielanalyse_Startdatei.txt` schicken (Stand, Version, offene Punkte). Sie enthält keine PIN und keinen Schlüssel und wird nicht eingecheckt.
 - Alte HTML-Datei in WhatsApp: speichert Spiele nicht dauerhaft und kann keine Dateien exportieren (geprüft am 29.12.2026). Auslesen per Hilfsdatei ging dort nicht. Notlösung: Backup-JSON (version 1) nach Bildschirmfotos bauen.
-- Info-Seiten (`INFO` in `zentrale.js`): immer mit Schaubildern (`bild`, `weg`, `ampel`), nicht nur Text. Bei neuen oder geänderten Funktionen mitpflegen, ebenso die Erklärungen in der Fuchs-Zentrale.
+- Info-Seiten (`INFO` in `zentrale.js`): als aufklappbare Fragen und Antworten, sehr ausführlich, immer mit Schaubildern (`bild`, `weg`, `ampel`, `muster`), nicht nur Text. Auf den Seiten der Aufstellung selbst stehen dafür keine Erklärtexte (Wunsch des Eigentümers: Platz sparen). Bei neuen oder geänderten Funktionen mitpflegen, ebenso die Erklärungen in der Fuchs-Zentrale.
 - Speichern (`savePersistentData`): Hat ein anderes Fenster inzwischen gespeichert, wird dessen Stand übernommen statt überschrieben. Importierte Einträge laufen immer durch `sanitizeHistories`.
 - `extras.js`: Spielerstatistik und Backup-Erinnerung. Neue Dateien immer auch in `index.html`, `sw.js` (`FILES`) und `tools/testdatei.py` eintragen.
 - Eigene PIN in der Zentrale liegt nur auf dem Gerät. Zurücksetzen über eine beliebige gültig unterschriebene `.bau`-Datei.
@@ -25,3 +25,5 @@
 - Kopfzeile: für alle vier Seiten gleich, wird in `zentrale.js` (`SEITEN`) gebaut. Die Knöpfe dürfen beim Seitenwechsel nicht springen, die aktuelle Seite ist grün.
 - Spieler werden nur im Spielerpool verwaltet, nicht in den Einstellungen (Wunsch des Eigentümers). Verschickte Aufstellungen ohne „FUCHS BOULE“ in der Überschrift.
 - Zurückgestellt: Regeln und Zählen beim Aushelfen in anderen Mannschaften. Historie und Statistik sollen nicht nach Mannschaft gefiltert werden.
+- Runden: `lineup.rounds` (Anzahl), `lineup.round` (gewählt), `round` je Spiel. In einer Runde ist jeder nur einmal einsetzbar, in der nächsten wieder frei. Verschicken: Runde oder ganzer Tag, Übernahme ins Setup nur je Runde (vier Plätze).
+- Filter: „Vereinsspieler“ allein zeigt alle, zusammen mit Mannschaften zusätzlich nur die ohne feste Mannschaft. Er filtert auch die Spiele.

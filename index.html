@@ -5887,7 +5887,7 @@ const state={
   boards:{game1:makeBoard(0),game2:makeBoard(0),game3:makeBoard(0),game4:makeBoard(0)},
   savedHistories:[],
   playerLibrary:["Alex","Ben","Chris","Daniel","Elias","Felix"],
-  lineup:{players:[],present:[],matches:[]}
+  lineup:{players:[],present:[],matches:[],rounds:1,round:1}
 };
 let currentNotePlayerIndex = null;
 let historySelectedIds = [];
@@ -7622,7 +7622,7 @@ const sanitizeNames = list => [...new Set(list.filter(n => typeof n === 'string'
    Der Pool ist die einzige Spielerliste. state.playerLibrary enthält immer dessen Anzeigenamen,
    damit Setup, Spielerwechsel, Backups und ältere Versionen unverändert weiterarbeiten. */
 const LINEUP_ROLES = ['Leger','Milieu','Schießer'];
-const CLUB_TEAMS = [1,2,3,4];
+const CLUB_TEAMS = [1,2,3,4], MAX_ROUNDS = 30;
 const LINEUP_SIZES = {'Tête':[1,1],'Doublette':[2,2],'Triplette':[3,3],'Mischmasch':[2,3]};
 const nameKey = n => String(n ?? '').trim().toLowerCase();
 const playerNick = p => (p.nickname || (p.first + ' ' + p.last)).trim();
@@ -7642,15 +7642,18 @@ function sanitizeLineup(raw){
     ids.add(q.id); names.add(playerNick(q)); players.push(q);
   });
   const present = [...new Set(arr(raw?.present).filter(id => ids.has(id)))], used = new Set(), matchIds = new Set();
+  const int = v => Number.isSafeInteger(v) && v >= 1 && v <= MAX_ROUNDS ? v : 1;
   const matches = arr(raw?.matches).filter(m => obj(m) && Object.hasOwn(LINEUP_SIZES, m.type) && Number.isSafeInteger(m.id) && m.id > 0 && !matchIds.has(m.id) && matchIds.add(m.id)).map(m => ({
-    id:m.id, type:m.type, club:CLUB_TEAMS.includes(m.club) ? m.club : 0, completed:!!m.completed, manual:[0,1].map(i => !!arr(m.manual)[i]),
+    id:m.id, type:m.type, club:CLUB_TEAMS.includes(m.club) ? m.club : 0, round:int(m.round), completed:!!m.completed, manual:[0,1].map(i => !!arr(m.manual)[i]),
     sent:/^game[1-4]$/.test(m.sent) ? m.sent : '', changed:!!m.changed,
     teams:LINEUP_SIZES[m.type].map((size,ti) => Array.from({length:size}, (_,i) => {
-      const id = arr(arr(m.teams)[ti])[i];
-      return present.includes(id) && !used.has(id) && used.add(id) ? id : null;
+      // Jeder nur einmal je Runde. Wer früher geht, bleibt in den schon gespielten Runden stehen.
+      const id = arr(arr(m.teams)[ti])[i], key = int(m.round) + ':' + id;
+      return ids.has(id) && !used.has(key) && used.add(key) ? id : null;
     }))
   }));
-  return {players, present, matches};
+  const rounds = matches.reduce((max,m) => Math.max(max, m.round), int(raw?.rounds));
+  return {players, present, matches, rounds, round:Math.min(int(raw?.round), rounds)};
 }
 const nextPoolId = players => players.reduce((max,p) => Math.max(max, p.id), 0) + 1;
 // Pool und Namensliste abgleichen: fehlende Namen kommen in den Pool, mit onlyNames gilt genau die Namensliste.
