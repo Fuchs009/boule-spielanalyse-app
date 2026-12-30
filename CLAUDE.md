@@ -21,3 +21,7 @@
 - `aufstellung.js`: Rubrik „Aufstellung“ (Heute da, Mannschaften, Spielerpool, Übernahme ins Setup). Daten in `state.lineup`, Datenkern (`sanitizeLineup`, `setLineup`, `mergePool`) in `index.html`. Gespeichert als zusätzliches Feld `lineup`, das Backup-Format bleibt version 1.
 - Der Spielerpool ist die einzige Spielerliste. `state.playerLibrary` wird immer daraus erzeugt und muss im Backup bleiben (ältere Versionen lesen es). Anzeigenamen sind eindeutig, weil die Statistik nur nach Namen zählt.
 - Die Spielerdaten-Datei (`app: FUCHS_Boule-Spielerpool`, version 1) stammt aus der früheren einzelnen Mannschaftsaufstellung und muss lesbar bleiben.
+- Alle Spieler im Pool gehören zum Verein (keine Gäste). Feste Mannschaften je Spieler: `teams`, Liste aus 1 bis 4, auch mehrere, leer = keine. Jede Aufstellung hat `club` (1 bis 4, 0 = Verein). Nicht verwechseln mit „Mannschaft 1/2“ im Setup (die zwei Seiten eines Spiels).
+- Kopfzeile: für alle vier Seiten gleich, wird in `zentrale.js` (`SEITEN`) gebaut. Die Knöpfe dürfen beim Seitenwechsel nicht springen, die aktuelle Seite ist grün.
+- Spieler werden nur im Spielerpool verwaltet, nicht in den Einstellungen (Wunsch des Eigentümers). Verschickte Aufstellungen ohne „FUCHS BOULE“ in der Überschrift.
+- Zurückgestellt: Regeln und Zählen beim Aushelfen in anderen Mannschaften. Historie und Statistik sollen nicht nach Mannschaft gefiltert werden.

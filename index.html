@@ -5537,12 +5537,6 @@ body > .card:has(.historyToolbarRight){
 <div class="hidden" id="setupView">
 <div class="header">
 <div class="headerTitle">Setup</div>
-<div class="headerCenter">
-<button class="navBtn" onclick="openLineupView()" type="button">Aufstellung</button>
-<button class="navBtn" onclick="goToLiveFromSetup()" type="button">Live-Spiel</button>
-<button class="navBtn" onclick="openHistoryView()" type="button">Historie</button>
-</div>
-<button class="gearBtn" onclick="openSettings()" type="button">⚙️</button>
 </div>
 <div class="wrap">
 <div class="card"><div class="setupHero">Hier bereitest du ein Spiel vor. Du kannst Spiel, Modus, Spielart, Ort und Spielernamen verwalten und später jederzeit wieder in dieses Setup zurückkehren.</div></div>
@@ -5606,6 +5600,7 @@ body > .card:has(.historyToolbarRight){
 
 <div class="card">
   <div class="setupPlayersHistoryLike" id="setupPlayers" style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:end;"></div>
+  <button class="spielerFehlt" onclick="openLineupView('pool')" type="button">Spieler fehlt? Im Spielerpool anlegen</button>
 </div>
 
 
@@ -5614,15 +5609,9 @@ body > .card:has(.historyToolbarRight){
 <div class="hidden" id="liveView">
 <div class="header">
 <div class="headerTitle">Live-Spiel</div>
-<div class="headerCenter">
-<button class="setupBtn" onclick="openSetupView()" type="button">Setup</button>
-<button class="saveBtn" onclick="saveCurrentBoard()" type="button">Spiel<br/>sichern</button>
-<button class="clearBtn" onclick="askClearCurrentBoard()" type="button">Spiel<br/>löschen</button>
-<button class="navBtn" onclick="openHistoryView()" type="button">Historie</button>
-</div>
-<button class="gearBtn" onclick="openSettings()" type="button">⚙️</button>
 </div>
 <div class="wrap">
+<div class="liveAktionen"><button class="sichern" onclick="saveCurrentBoard()" type="button">Spiel sichern</button><button class="loeschen" onclick="askClearCurrentBoard()" type="button">Spiel löschen</button></div>
 <div class="topGrid">
 <div class="card teamCard">
 <div class="liveTopCardLayout">
@@ -5654,12 +5643,6 @@ body > .card:has(.historyToolbarRight){
 <div class="hidden" id="historyView">
 <div class="header">
 <div class="headerTitle">Historie</div>
-<div class="headerCenter">
-<button class="navBtn" onclick="openLineupView()" type="button">Aufstellung</button>
-<button class="setupBtn" onclick="openSetupView()" type="button">Setup</button>
-<button class="navBtn" onclick="openLiveView()" type="button">Live-Spiel</button>
-</div>
-<div style="width:38px"></div>
 </div>
 <div class="wrap">
 <div class="card"><div class="historyFilters">
@@ -5763,11 +5746,6 @@ body > .card:has(.historyToolbarRight){
 <div class="previewBox yellow" id="schussPreviewYellow">60%</div>
 <div class="previewBox green" id="schussPreviewGreen">80%</div>
 </div>
-</div>
-<div class="backupBlock">
-<div class="backupTitle">Spieler hinzufügen oder entfernen</div>
-<div class="backupText">Alle Namen stehen jetzt im Spielerpool der Rubrik „Aufstellung“, auf Wunsch mit Positionen und Trainer-Notiz.</div>
-<div class="backupActions"><button class="backupBtn" onclick="forceCloseSettings(); openLineupView('pool')" type="button">Spielerpool öffnen</button></div>
 </div>
 <div class="saveAllBlock" style="margin-bottom:10px">
 <div class="saveAllTitle">Alle Spielverläufe sichern</div>
@@ -7644,12 +7622,14 @@ const sanitizeNames = list => [...new Set(list.filter(n => typeof n === 'string'
    Der Pool ist die einzige Spielerliste. state.playerLibrary enthält immer dessen Anzeigenamen,
    damit Setup, Spielerwechsel, Backups und ältere Versionen unverändert weiterarbeiten. */
 const LINEUP_ROLES = ['Leger','Milieu','Schießer'];
+const CLUB_TEAMS = [1,2,3,4];
 const LINEUP_SIZES = {'Tête':[1,1],'Doublette':[2,2],'Triplette':[3,3],'Mischmasch':[2,3]};
 const nameKey = n => String(n ?? '').trim().toLowerCase();
 const playerNick = p => (p.nickname || (p.first + ' ' + p.last)).trim();
 function sanitizePoolPlayer(p){
   const s = v => String(v ?? '').trim();
-  const q = {id:Number(p.id), first:s(p.first), last:s(p.last), nickname:s(p.nickname), note:s(p.note).slice(0,200),
+  const q = {id:Number(p.id), first:s(p.first), last:s(p.last), nickname:s(p.nickname), note:s(p.note).slice(0,500),
+    teams:CLUB_TEAMS.filter(n => Array.isArray(p.teams) && p.teams.includes(n)), // feste Mannschaften, leer = nur im Verein
     roles:LINEUP_ROLES.filter(r => Array.isArray(p.roles) && p.roles.includes(r))};
   return playerNick(q) ? q : null;
 }
@@ -7663,7 +7643,7 @@ function sanitizeLineup(raw){
   });
   const present = [...new Set(arr(raw?.present).filter(id => ids.has(id)))], used = new Set(), matchIds = new Set();
   const matches = arr(raw?.matches).filter(m => obj(m) && Object.hasOwn(LINEUP_SIZES, m.type) && Number.isSafeInteger(m.id) && m.id > 0 && !matchIds.has(m.id) && matchIds.add(m.id)).map(m => ({
-    id:m.id, type:m.type, completed:!!m.completed, manual:[0,1].map(i => !!arr(m.manual)[i]),
+    id:m.id, type:m.type, club:CLUB_TEAMS.includes(m.club) ? m.club : 0, completed:!!m.completed, manual:[0,1].map(i => !!arr(m.manual)[i]),
     sent:/^game[1-4]$/.test(m.sent) ? m.sent : '', changed:!!m.changed,
     teams:LINEUP_SIZES[m.type].map((size,ti) => Array.from({length:size}, (_,i) => {
       const id = arr(arr(m.teams)[ti])[i];
@@ -7681,7 +7661,7 @@ function setLineup(lineup, names, onlyNames){
     lineup.players = [...wanted].map(n => old.get(n)).filter(Boolean);
   }
   const known = new Set(lineup.players.map(playerNick));
-  wanted.forEach(n => { if(!known.has(n)) lineup.players.push({id:nextPoolId(state.lineup.players.concat(lineup.players)), first:n, last:'', nickname:n, note:'', roles:[]}); });
+  wanted.forEach(n => { if(!known.has(n)) lineup.players.push({id:nextPoolId(state.lineup.players.concat(lineup.players)), first:n, last:'', nickname:n, note:'', teams:[], roles:[]}); });
   if(onlyNames){ const order = [...wanted]; lineup.players.sort((a,b) => order.indexOf(playerNick(a)) - order.indexOf(playerNick(b))); }
   state.lineup = sanitizeLineup(lineup);
   state.playerLibrary = state.lineup.players.map(playerNick);
@@ -7706,6 +7686,7 @@ function mergePool(own, incoming){
       // Nur aus einem Namen entstandene Einträge bekommen den vollen Namen, der Anzeigename bleibt.
       if(!mine.last && p.last){ mine.nickname = playerNick(mine); mine.first = p.first; mine.last = p.last; }
       if(!mine.note) mine.note = p.note;
+      if(!mine.teams.length) mine.teams = p.teams;
       if(!mine.roles.length) mine.roles = p.roles;
       return;
     }
@@ -7887,7 +7868,7 @@ function runImport(data, mode){
       const merged = mergeHistories(state.savedHistories, sanitizeHistories(data.savedHistories));
       const names = sanitizeNames(data.playerLibrary), theirs = sanitizeLineup(data.lineup).players;
       const inPool = new Set(theirs.map(p => nameKey(playerNick(p))));
-      names.forEach(n => { if(!inPool.has(nameKey(n)) && inPool.add(nameKey(n))) theirs.push({id:0, first:n.trim(), last:'', nickname:n.trim(), note:'', roles:[]}); });
+      names.forEach(n => { if(!inPool.has(nameKey(n)) && inPool.add(nameKey(n))) theirs.push({id:0, first:n.trim(), last:'', nickname:n.trim(), note:'', teams:[], roles:[]}); });
       const pool = mergePool(state.lineup.players, theirs);
       state.savedHistories = merged.result;
       setLineup({...state.lineup, players:pool.result}, []);
@@ -7927,13 +7908,13 @@ function importAppBackup(event){
       const histories = sanitizeHistories(data.savedHistories), names = sanitizeNames(data.playerLibrary);
       const skipped = data.savedHistories.length - histories.length;
       const made = data.savedAt ? new Date(data.savedAt) : null;
-      const hasGames = state.savedHistories.length > 0 || anyBoardHasData() || state.lineup.matches.length > 0 || state.lineup.players.some(p => p.last || p.note || p.roles.length);
+      const hasGames = state.savedHistories.length > 0 || anyBoardHasData() || state.lineup.matches.length > 0 || state.lineup.players.some(p => p.last || p.note || p.teams.length || p.roles.length);
       const cancel = ['Abbrechen', close => { close(); showToast('Import abgebrochen – vorhandene Daten bleiben erhalten.'); }];
       window.FuchsPWA.dialog('Backup importieren',
         '<p><b>In der Datei' + (made && !isNaN(made) ? ' vom ' + made.toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}) : '') + ':</b><br>' + backupSummary(histories, names) +
         (skipped ? '<br>' + skipped + (skipped === 1 ? ' beschädigter Eintrag wird' : ' beschädigte Einträge werden') + ' ausgelassen.' : '') + '</p>' +
         '<p><b>Auf diesem Gerät:</b><br>' + backupSummary(state.savedHistories, state.playerLibrary) + '</p>' +
-        (hasGames ? '<p><b>Zusammenführen</b> behält alles auf diesem Gerät und ergänzt fehlende Spiele, Namen, Positionen und Trainer-Notizen. Laufende Spiele und geplante Aufstellungen aus der Datei kommen nicht mit.</p>' : '') +
+        (hasGames ? '<p><b>Zusammenführen</b> behält alles auf diesem Gerät und ergänzt fehlende Spiele, Namen, Mannschaften, Positionen und Trainer-Notizen. Laufende Spiele und geplante Aufstellungen aus der Datei kommen nicht mit.</p>' : '') +
         '<p><b>Alles ersetzen</b> übernimmt genau den Stand der Datei. Was jetzt auf diesem Gerät ist, geht dabei verloren.</p>',
         hasGames
           ? [['Zusammenführen', close => { close(); runImport(data, 'merge'); }, true], ['Alles ersetzen', close => { close(); runImport(data, 'replace'); }], cancel]

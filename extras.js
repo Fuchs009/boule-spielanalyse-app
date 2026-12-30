@@ -125,5 +125,11 @@
     document.body.append(b);
   }
   if(!test)setTimeout(remind,4600);
-  window.FuchsExtras={lastBackupText,openStats};
+  // Statistik eines Spielers in ein anderes Fenster zeichnen (Info-Seite im Spielerpool).
+  function renderStats(name,el){
+    const p=collect().find(x=>key(x.name)===key(name));
+    if(!p){el.innerHTML='<p>Noch keine gesicherten Spiele.</p>';return}
+    el.classList.add('st');el.innerHTML=detail(p);bindChart(el,p.games.slice(-MAX_GAMES));
+  }
+  window.FuchsExtras={lastBackupText,openStats,renderStats};
 })();
