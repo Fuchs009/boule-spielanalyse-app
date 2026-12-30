@@ -124,7 +124,7 @@
     now.onclick=()=>{b.remove();window.exportAppBackup()};
     document.body.append(b);
   }
-  if(!test)setTimeout(remind,4600);
+  if(!test)setTimeout(remind,3100);
   // Statistik eines Spielers in ein anderes Fenster zeichnen (Info-Seite im Spielerpool).
   function renderStats(name,el){
     const p=collect().find(x=>key(x.name)===key(name));

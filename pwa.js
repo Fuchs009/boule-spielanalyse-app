@@ -2,7 +2,7 @@
 /* PWA-Schicht: Installation, Updates, Datenübernahme, Sichern/Teilen auf iPhone/iPad.
    Die eigentliche App steht unverändert in index.html. */
 (function(){
-  const APP_VERSION='1.3.0';
+  const APP_VERSION='1.4.0';
   const START_KEY='fuchs_boule_spielanalyse_start_v1';
   const ua=navigator.userAgent;
   const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -61,6 +61,24 @@
     });
   }
 
+  /* ---------- Bildschirm bleibt im Live-Spiel an ---------- */
+  if(navigator.wakeLock){
+    const live=document.getElementById('liveView');let lock=null,busy=false;
+    const wanted=()=>!document.hidden&&!live.classList.contains('hidden');
+    const wake=async()=>{
+      if(busy)return;busy=true;
+      try{
+        if(wanted()&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen');
+        if(!wanted()&&lock){const old=lock;lock=null;await old.release()}
+      }catch(e){busy=false;return}
+      busy=false;if(wanted()!==!!lock)wake(); // Seite hat inzwischen gewechselt
+    };
+    new MutationObserver(wake).observe(live,{attributes:true,attributeFilter:['class']});
+    document.addEventListener('visibilitychange',wake);
+  }
+  // Das iPhone zoomt sonst beim Antippen kleiner Auswahlfelder. Zoomen mit zwei Fingern geht dort weiterhin.
+  if(isIOS)document.querySelector('meta[name=viewport]').content+=', maximum-scale=1';
+
   /* ---------- Installation ---------- */
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
   window.addEventListener('appinstalled',()=>{installEvent=null;showToast('App wurde installiert.')});
@@ -89,7 +107,7 @@
       ['Backup importieren',()=>importInput.click(),true],['Ohne alte Daten starten',done]]);
     importInput.addEventListener('change',()=>{o.remove()},{once:true});
   }
-  if(!TEST)setTimeout(()=>{isInstalled()?showWelcome():showInstall()},4300);
+  if(!TEST)setTimeout(()=>{isInstalled()?showWelcome():showInstall()},2800);
 
   /* ---------- Datei sichern/teilen auf iPhone und iPad ----------
      Normale Downloads sind in installierten iOS-Apps unzuverlässig. */

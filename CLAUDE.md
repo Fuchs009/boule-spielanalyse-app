@@ -30,3 +30,5 @@
 - Verschicken: als Bild (`lineupImage`), Aussehen „Vorschlag 3“ vom Eigentümer ausgewählt. Bis vier Spiele ein Bild, sonst eines je Begegnung. „Heute da“ zeigt nur Name, ✓ und ✕. Beim Ziehen zählt die Mitte des Namensschilds.
 - Filter: „Vereinsspieler“ allein zeigt alle, zusammen mit Mannschaften zusätzlich nur die ohne feste Mannschaft. Er filtert auch die Spiele.
 - „Zurück“-Taste (nur Android, `pwa.js`): schließt das oberste Fenster. Neue Fenster in die Liste `WINDOWS` eintragen, `dialog()` ist schon dabei. Jedes Fenster muss in den Bildschirm passen und scrollen.
+- Laufendes Spiel und sein Eintrag aus „Alle Spielverläufe sichern“ gehören zusammen (`_lastBulkSavedEntryId`, `updateBulkEntry`): immer aktualisieren, nie doppelt anlegen. Kugel-Markierungen gelten je Spiel (`forgetMarks`, `shiftMarks`, `moveMarks`).
+- Vom Eigentümer entschieden (30.12.2026): Ort-Filter zeigt auch längere Ortsnamen, kein Hinweis bei Spielern in zwei laufenden Spielen, „0 %“ bleibt auch ohne Kugeln, kein Fuchs im Spielerbericht, PIN bleibt wie sie ist. Startbildschirm insgesamt 2,5 Sekunden. Nur eine Mannschaft kann 13 Punkte haben, der Ausgang folgt aus den Punkten.
