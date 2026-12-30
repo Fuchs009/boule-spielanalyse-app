@@ -26,5 +26,6 @@
 - Spieler werden nur im Spielerpool verwaltet, nicht in den Einstellungen (Wunsch des Eigentümers). Verschickte Aufstellungen ohne „FUCHS BOULE“ in der Überschrift.
 - Zurückgestellt: Regeln und Zählen beim Aushelfen in anderen Mannschaften. Historie und Statistik sollen nicht nach Mannschaft gefiltert werden.
 - Begegnungen (in den Daten „round“, in der Anzeige immer „1. Begegnung“, Wunsch des Eigentümers): `lineup.rounds` (Anzahl), `lineup.round` (gewählt), `round` je Spiel. In einer Begegnung ist jeder nur einmal einsetzbar, in der nächsten wieder frei. Verschicken: Begegnung oder ganzer Tag, immer nur die gerade gefilterten Mannschaften. Übernahme ins Setup nur je Begegnung (vier Plätze).
+- Spielkarten: nur „Spiel 1 Doublette“ ohne Mannschaftsname (Wunsch des Eigentümers), in der Begegnung durchgezählt.
 - Filter: „Vereinsspieler“ allein zeigt alle, zusammen mit Mannschaften zusätzlich nur die ohne feste Mannschaft. Er filtert auch die Spiele.
 - „Zurück“-Taste (nur Android, `pwa.js`): schließt das oberste Fenster. Neue Fenster in die Liste `WINDOWS` eintragen, `dialog()` ist schon dabei. Jedes Fenster muss in den Bildschirm passen und scrollen.

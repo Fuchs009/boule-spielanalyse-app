@@ -2,7 +2,7 @@
 /* Fuchs oben links, Info-Seiten und Fuchs-Zentrale (nach dem Vorbild der Boule Arena). */
 (function(){
   const {version,test,dialog,isInstalled,isIOS,isAndroid,checkUpdate}=window.FuchsPWA;
-  const STAND='29.12.2026';
+  const STAND='30.12.2026';
   const FOX_PIN_SHA256='e58a1066468ccd6f8f67cedd05d0c8fdee462c57a52287b7118064cff510b7d1',MAX_TRIES=3,COOLDOWN=60000,GUARD_KEY='fuchs_boule_zentrale_guard_v1';
   const OWNER_N='ce1d8253cb51f141692e15415969a6af9838b1cae6db5b4b3ccf0a8f1ea90641f3a1f1f516bcf7efac842afec2ed892ce5943c85bf80b25315341bc241dabc50ffc2c225be63a81da332afbaa5e914690f12d1880288c40af3613340f69f6d42bf670299d8ff2160a359d2615489e709d8f4ec5e4ae62d64b77750927b4e73e67a334217a9a48bcfb933586c07ef8da51d5f34d17368854966bf45a315e15ab96d0947fdce9fffa2d8cc5ada51b98ec5b5262c87954b5e2b386c846881e918b9a194d1307b89912878a4097af34e67c993df8c3e884941a9eb3380cf5bbc174f95f8afd6dbb8887928dcbcd227c0dbd1e89545d98258abaa36d45c6433d595d7';
   const ROOT=new URL(test?'../':'./',location.href.split(/[?#]/)[0]).href;
@@ -116,7 +116,7 @@
      ['✏️','Wie ändere oder lösche ich einen Spieler?','<div class="liste"><span class="marke" style="background:#eff6ff">✏️</span><span>öffnet seine Angaben oben im Formular</span><span class="marke r">🗑️</span><span>löscht ihn nach einer Rückfrage</span></div>',[],'Laufende und gesicherte Spiele bleiben beim Löschen unverändert. <b>Vorsicht beim Spitznamen:</b> Änderst du ihn, zählt die Statistik einen neuen Spieler. Die App warnt dich vorher.']])+
     gruppe('Heute da',[
      ['✋','Wie trage ich ein, wer heute da ist?','<div class="chipReihe"><span class="marke g" style="outline:2px solid #166534">✓ da</span><span class="marke r">✕ nicht da</span></div>',
-      ['Auf <b>„Heute da“</b> tippen.','Bei jedem Anwesenden auf <b>✓</b> tippen.'],'Einmal am Tag reicht, auch bei mehreren Begegnungen.'],
+      ['Auf <b>„Heute da“</b> tippen.','Bei jedem Anwesenden auf <b>✓</b> tippen.','Schneller: <b>„Alle wählen“</b> tippen und nur bei den Fehlenden auf <b>✕</b>.','Nur eine Mannschaft? Vorher oben zum Beispiel <b>1.</b> antippen. „Alle wählen“ und „Alle abwählen“ gelten nur für die Spieler, die du gerade siehst.'],'Einmal am Tag reicht, auch bei mehreren Begegnungen.'],
      ['👋','Was ist, wenn jemand früher geht?',weg([['2️⃣','spätere Begeg&shy;nung wählen'],['✋','Heute da'],['✕','antippen']]),
       ['Unter „Mannschaften“ die Begegnung wählen, <b>ab der</b> er fehlt.','Unter „Heute da“ bei ihm auf <b>✕</b> tippen.'],'Er verschwindet aus dieser und allen späteren Begegnungen. In den früheren bleibt er stehen.'],
      ['🌅','Wie beginne ich einen neuen Spieltag?',weg([['✋','Heute da'],['🌅','Neuer Spieltag'],['✨','alles leer']],true),[],'Anwesenheit und alle Begegnungen werden geleert. Spielerpool, Setup und Historie bleiben.']])+
@@ -128,7 +128,7 @@
       ['<b>Zwei eingesetzte</b> Spieler nacheinander antippen: Sie tauschen die Plätze, auch zwischen zwei Spielen.','Einen <b>freien</b> Spieler auf einen besetzten Platz ziehen: Er ersetzt den anderen.','Einen eingesetzten Spieler <b>kurz gedrückt halten</b> und dann ziehen, das geht auch.','Mit <b>×</b> oder durch Ziehen zurück in die Liste nimmst du jemanden heraus.'],'Nach dem Tauschen sortiert die App dieses Team nicht mehr von selbst um.'],
      ['⬆️','Wie hole ich eine Aushilfe aus einer anderen Mannschaft?',`<div class="chipReihe">${an('1.')}<em>+</em>${an('2.')}<em>= Spieler aus beiden</em></div>`,
       ['Für die 1. Mannschaft aufstellen wie gewohnt.','Fehlt jemand, oben zusätzlich <b>2.</b> antippen.','Den Spieler ins Spiel der 1. Mannschaft ziehen.'],'Er bleibt fest in der 2. Mannschaft. Legst du ein Spiel an, während mehrere Mannschaften gewählt sind, fragt die App, für welche es ist.'],
-     ['🏆','Wie stelle ich für mehrere Mannschaften auf?',weg([['1️⃣','1. wählen, Spiele anlegen'],['2️⃣','2. wählen, Spiele anlegen'],['💬','ver&shy;schicken']],true),[],'Jede Mannschaft hat eigene Spiele. In einer Begegnung lässt sich jeder nur einmal einsetzen, auch über Mannschaften hinweg.'],
+     ['🏆','Wie stelle ich für mehrere Mannschaften auf?',weg([['1️⃣','1. wählen, Spiele anlegen'],['2️⃣','2. wählen, Spiele anlegen'],['💬','ver&shy;schicken']],true),[],'Die Spiele einer Begegnung werden durchgezählt: Spiel 1, Spiel 2 und so weiter. Für wen sie sind, siehst du an den Spielern und am Knopf oben. In einer Begegnung lässt sich jeder nur einmal einsetzen, auch über Mannschaften hinweg.'],
      ['🔄','Erst Triplette, dann Doublette: Wie plane ich mehrere Begegnungen?',`<div class="chipReihe">${an('1. Begegnung')}<span class="marke" style="background:#fff;border:1px solid #cbd5e1">2. Begegnung</span><span class="marke" style="background:#fff;border:1px dashed #1d4ed8;color:#1d4ed8">+ Begegnung</span></div>`,
       ['Für jede weitere Begegnung des Tages auf <b>„+ Begegnung“</b> tippen.','<b>„Leere Begegnung“</b> wählen oder die Teams einer früheren übernehmen, zum Beispiel „Wie 1. Begegnung (Triplette)“.','Oben zwischen den Begegnungen wechseln. Gibt es viele, wische die Reihe zur Seite.'],'In jeder Begegnung sind alle Anwesenden wieder frei. Der Mülleimer daneben löscht die gerade gewählte Begegnung.']])+
     gruppe('Verschicken und spielen',[

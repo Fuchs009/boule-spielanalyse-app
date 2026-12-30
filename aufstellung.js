@@ -20,6 +20,7 @@
   .aPos{flex:none;display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;font-size:11px;font-style:normal;font-weight:800;background:#e2e8f0;color:#334155}.aPos.L{background:#bbf7d0;color:#166534}.aPos.M{background:#fde68a;color:#854d0e}.aPos.S{background:#fecaca;color:#991b1b}
   .aFrei{position:sticky;top:0;z-index:6;margin:0 -12px;padding:6px 12px 8px;background:#fff;border-bottom:1px solid #dbe4ef}.aFreiKopf{display:flex;align-items:center;gap:6px}.aFrei.viele{position:static}#lineupView .viele .aWahl button{touch-action:manipulation}
   .aWahl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px}#lineupView .aWahl button{min-width:0;height:37px;border:1px solid #93b4f5;border-radius:9px;background:#eff6ff;color:#1e3a8a;padding:1px 3px;font-weight:700;line-height:1.15;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.aWahl span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.aWahl small{display:block;font-size:10px;font-weight:600;color:#475569}#lineupView .aWahl .an{background:#2563eb;border-color:#2563eb;color:#fff}.aWahl .an small{color:#fff}
+  .aBtn.aAlle{background:#dcfce7;color:#166534}#lineupView .aPers div button:first-child[aria-pressed=true]{background:#4ade80;color:#14532d}
   .aRunden{display:flex;gap:5px;overflow-x:auto;margin-bottom:8px}.aRunden button{flex:none;min-height:40px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#334155;padding:3px 11px;font-size:13px;font-weight:800;line-height:1.1}.aRunden small{display:block;font-size:10px;font-weight:600}.aRunden [aria-pressed=true]{background:#1e3a8a;border-color:#1e3a8a;color:#fff}.aRunden{position:relative}.aRunden [data-a=rundeweg]{position:sticky;right:0;margin-left:auto;box-shadow:-6px 0 6px #fff}.aRunden .neu{border-style:dashed;color:#1d4ed8}
   .aSpiele{display:grid;gap:8px;margin-top:10px}.aSpiel{border:1px solid #cbd5e1;border-radius:13px;padding:8px;background:#fff}.aKopf{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800}.aKopf>span:first-child{flex:1;min-width:0}.aKopf small{font-size:12.5px;font-weight:600;color:#475569}
   .aDuell{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;margin-top:6px;text-align:left}.aDuell>em{align-self:center;font-style:normal;font-size:10.5px;font-weight:700;color:#475569}
@@ -53,6 +54,7 @@
   <div class="wrap"><div class="aTabs" role="tablist"><button type="button" role="tab" data-tab="da">Heute da</button><button type="button" role="tab" data-tab="teams">Mannschaften</button><button type="button" role="tab" data-tab="pool">Spielerpool</button></div>
   <div class="aFilter" role="group" aria-label="Nach Mannschaft filtern"><button type="button" data-filter="0"><small>Vereins&shy;spieler</small></button>${CLUB.map(n=>`<button type="button" data-filter="${n}">${n}.<small>Mannschaft</small></button>`).join('')}</div>
   <section data-seite="da" class="card"><h2>Wer ist heute da?</h2>
+   <div class="aZwei" style="margin-bottom:8px"><button class="aBtn aAlle" data-a="alleDa" type="button">✓ Alle wählen</button><button class="aBtn r" data-a="alleWeg" type="button">✕ Alle abwählen</button></div>
    <div class="aBar"><span class="aCount" id="auf_da"></span><button class="aBtn k" data-a="neu" type="button">Neuer Spieltag</button></div><div class="aDa" id="auf_liste"></div><button class="aBtn p w" style="margin-top:12px" data-a="weiter" type="button">Weiter zu den Mannschaften →</button></section>
   <section data-seite="teams" class="card"><div class="aRunden" id="auf_runden" role="group" aria-label="Begegnung wählen"></div>
    <div class="aFrei"><div class="aFreiKopf"><div class="aRollen" id="auf_rollen"></div><button class="aBtn b k" data-a="spiel" type="button">+ Spiel</button></div><div id="auf_wahl"></div></div><div class="aSpiele" id="auf_spiele"></div>
@@ -82,9 +84,9 @@
   const now=()=>L().matches.filter(m=>m.round===L().round); // Spiele der gewählten Begegnung (in den Daten „round“)
   const slots=id=>L().matches.flatMap(m=>m.teams.flatMap((team,t)=>team.includes(id)?[{m,t,i:team.indexOf(id)}]:[]));
   const slotOf=id=>slots(id).find(s=>s.m.round===L().round)||null;
-  // Jede Mannschaft zählt ihre Spiele in jeder Begegnung selbst.
-  const number=m=>L().matches.filter(x=>x.club===m.club&&x.round===m.round).indexOf(m)+1;
-  const title=m=>(m.club?clubName(m.club)+' · ':'')+'Spiel '+number(m);
+  // Durchgezählt in der Begegnung, über alle Mannschaften hinweg: So gibt es jede Nummer nur einmal.
+  const number=m=>L().matches.filter(x=>x.round===m.round).indexOf(m)+1;
+  const title=m=>'Spiel '+number(m);
   const place=m=>(L().rounds>1?m.round+'. Begegnung · ':'')+title(m);
   const touched=m=>{m.changed=true};
   function save(){state.playerLibrary=L().players.map(playerNick);const ok=savePersistentData();draw();return ok}
@@ -220,8 +222,21 @@
       o.remove();L().matches.push(newGame(b.dataset.k,club,L().round));save();
     });
   }
+  // Ab der gewählten Begegnung heraus, frühere bleiben: Wer mittags geht, hat morgens gespielt.
+  function setAbsent(ids){
+    const all=ids.flatMap(slots),later=all.filter(x=>x.m.round>=L().round),done=later.filter(x=>x.m.completed);
+    const before=[...new Set(all.filter(x=>x.m.round<L().round).map(x=>x.m.round))].sort((a,b)=>a-b);
+    if(!ids.length)return;
+    if(ids.length>1){
+      const n=new Set(later.map(x=>x.m.teams[x.t][x.i])).size;
+      if(n&&!confirm(`${n===1?'Ein Spieler steht':n+' Spieler stehen'} schon in einer Aufstellung und ${n===1?'wird':'werden'} dort herausgenommen. Trotzdem alle abwählen?`))return;
+    }else if(done.length&&!confirm(`${playerNick(player(ids[0]))} steht in einer fertigen Aufstellung (${done.map(x=>place(x.m)).join(', ')}). Trotzdem auf „nicht da“ setzen?`))return;
+    takeOut(null,later);L().present=L().present.filter(x=>!ids.includes(x));save();
+    if(before.length)showToast('Bleibt eingetragen in: '+before.map(n=>n+'. Begegnung').join(', '));
+  }
   const actions={
-    neu:newDay,leeren:clearRound,runde:addRound,rundeweg:dropRound,spiel:addGame,weiter:()=>show('teams'),teilen:shareLineup,setup:openTransfer,abbrechen:()=>resetForm(),
+    neu:newDay,alleDa:()=>{const list=L().players.filter(p=>visible(p)&&!L().present.includes(p.id));if(list.length){L().present.push(...list.map(p=>p.id));save()}},
+    alleWeg:()=>setAbsent(L().players.filter(p=>visible(p)&&L().present.includes(p.id)).map(p=>p.id)),leeren:clearRound,runde:addRound,rundeweg:dropRound,spiel:addGame,weiter:()=>show('teams'),teilen:shareLineup,setup:openTransfer,abbrechen:()=>resetForm(),
     sichern:exportPool,laden:()=>$('auf_datei').click()
   };
   const by={
@@ -235,14 +250,7 @@
     runde:v=>{L().round=+v;selected=null;save()},alle:()=>{filter.clear();filter.add(0);draw()},
     tab:v=>show(v),a:v=>actions[v](),
     da:v=>{if(!L().present.includes(+v)){L().present.push(+v);save()}},
-    // Ab der gewählten Begegnung heraus, frühere bleiben: Wer mittags geht, hat morgens gespielt.
-    weg:v=>{
-      if(!L().present.includes(+v))return;
-      const s=slots(+v),later=s.filter(x=>x.m.round>=L().round),done=later.filter(x=>x.m.completed),before=[...new Set(s.filter(x=>x.m.round<L().round).map(x=>x.m.round))];
-      if(done.length&&!confirm(`${playerNick(player(+v))} steht in einer fertigen Aufstellung (${done.map(x=>place(x.m)).join(', ')}). Trotzdem auf „nicht da“ setzen?`))return;
-      takeOut(+v,later);L().present=L().present.filter(x=>x!==+v);save();
-      if(before.length)showToast('Bleibt eingetragen in: '+before.map(n=>n+'. Begegnung').join(', '));
-    },
+    weg:v=>{if(L().present.includes(+v))setAbsent([+v])},
     wahl:v=>{selected=selected===+v?null:+v;buzz(35);draw()},
     raus:v=>{takeOut(+v);if(selected===+v)selected=null;save()},
     entf:v=>{const m=match(+v);if(m.teams.flat().some(x=>x!==null)&&!confirm(`${title(m)} mit seiner Aufstellung löschen?`))return;L().matches=L().matches.filter(x=>x!==m);save()},
