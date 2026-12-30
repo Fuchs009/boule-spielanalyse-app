@@ -2,6 +2,6 @@
 *key*.json
 *Backup*.json
 __pycache__/
-Boule_Spielanalyse_Startdatei.txt
+Boule_Spielanalyse_Startdatei*.txt
 *Spieldaten*.json
 *Spielerpool*.json

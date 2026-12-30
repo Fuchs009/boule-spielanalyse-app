@@ -14,12 +14,14 @@
   .aHint{font-size:13px;color:#334155;line-height:1.45;margin:0 0 11px}.aBar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}.aCount{font-size:13px;color:#263548;font-weight:800}
   .aBtn{border:0;border-radius:11px;padding:10px 14px;min-height:44px;font-size:14px;font-weight:800;background:#e8edf4;color:#334155}.aBtn.p{background:#2563eb;color:#fff}.aBtn.g{background:#15803d;color:#fff}.aBtn.b{background:#dbeafe;color:#1e40af}.aBtn.r{background:#fee2e2;color:#991b1b}.aBtn.k{min-height:38px;padding:7px 10px;font-size:13px}.aBtn.w{width:100%}
   .aZwei{display:grid;grid-template-columns:1fr 1fr;gap:8px}.aZwei .aBtn{padding:9px 6px}
-  .aDa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.aPers{border:1px solid #dbe4ef;border-radius:11px;padding:7px;min-width:0}.aPers b{display:block;font-size:13px;line-height:1.2;overflow-wrap:anywhere}.aPers small{font-size:11px;color:#1d4ed8;font-weight:800}
-  .aPers div{display:flex;gap:4px;margin-top:6px}.aPers button{flex:1;border:2px solid transparent;border-radius:8px;min-height:36px;padding:3px 1px;font-size:14px;font-weight:800;background:#dcfce7;color:#166534}.aPers button+button{background:#fee2e2;color:#991b1b}.aPers button[aria-pressed=true]{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+  .aDa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.aPers{border:1px solid #dbe4ef;border-radius:11px;padding:5px;min-width:0;display:flex;flex-direction:column;justify-content:space-between}.aPers b{padding:1px 3px 0;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+  .aPers div{display:flex;gap:4px;margin-top:4px}.aPers button{flex:1;border:2px solid transparent;border-radius:8px;min-height:36px;padding:3px 1px;font-size:14px;font-weight:800;background:#dcfce7;color:#166534}.aPers button+button{background:#fee2e2;color:#991b1b}.aPers button[aria-pressed=true]{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
   .aRollen{display:flex;gap:5px;flex:1;min-width:0}.aRollen span{display:inline-flex;align-items:center;gap:4px;border-radius:8px;background:#ecfdf5;color:#166534;padding:4px 7px;font-size:12px;font-weight:700}.aRollen .M{background:#fffbeb;color:#92400e}.aRollen .S{background:#fef2f2;color:#991b1b}.aRollen .alle{background:#e8edf4;color:#1e293b}
   .aPos{flex:none;display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;font-size:11px;font-style:normal;font-weight:800;background:#e2e8f0;color:#334155}.aPos.L{background:#bbf7d0;color:#166534}.aPos.M{background:#fde68a;color:#854d0e}.aPos.S{background:#fecaca;color:#991b1b}
   .aFrei{position:sticky;top:0;z-index:6;margin:0 -12px;padding:6px 12px 8px;background:#fff;border-bottom:1px solid #dbe4ef}.aFreiKopf{display:flex;align-items:center;gap:6px}.aFrei.viele{position:static}#lineupView .viele .aWahl button{touch-action:manipulation}
   .aWahl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px}#lineupView .aWahl button{min-width:0;height:37px;border:1px solid #93b4f5;border-radius:9px;background:#eff6ff;color:#1e3a8a;padding:1px 3px;font-weight:700;line-height:1.15;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.aWahl span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.aWahl small{display:block;font-size:10px;font-weight:600;color:#475569}#lineupView .aWahl .an{background:#2563eb;border-color:#2563eb;color:#fff}.aWahl .an small{color:#fff}
+  .aOben{display:flex;align-items:center;gap:5px;margin-bottom:8px}#lineupView .aOben h2{flex:1;margin:0;font-size:17px;white-space:nowrap}.aOben .aBtn{flex:none;min-height:38px;padding:5px 8px;border-radius:9px;font-size:12px;white-space:nowrap}
+  @media(max-width:389px){#lineupView .aOben h2{font-size:15px}.aOben .aBtn{padding:5px 6px}}@media(max-width:359px){#lineupView .aOben h2{font-size:13.5px}.aOben .aBtn{font-size:11px}}
   .aBtn.aAlle{background:#dcfce7;color:#166534}#lineupView .aPers div button:first-child[aria-pressed=true]{background:#4ade80;color:#14532d}
   .aRunden{display:flex;gap:5px;overflow-x:auto;margin-bottom:8px}.aRunden button{flex:none;min-height:40px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#334155;padding:3px 11px;font-size:13px;font-weight:800;line-height:1.1}.aRunden small{display:block;font-size:10px;font-weight:600}.aRunden [aria-pressed=true]{background:#1e3a8a;border-color:#1e3a8a;color:#fff}.aRunden{position:relative}.aRunden [data-a=rundeweg]{position:sticky;right:0;margin-left:auto;box-shadow:-6px 0 6px #fff}.aRunden .neu{border-style:dashed;color:#1d4ed8}
   .aSpiele{display:grid;gap:8px;margin-top:10px}.aSpiel{border:1px solid #cbd5e1;border-radius:13px;padding:8px;background:#fff}.aKopf{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800}.aKopf>span:first-child{flex:1;min-width:0}.aKopf small{font-size:12.5px;font-weight:600;color:#475569}
@@ -38,7 +40,6 @@
   .aMann{padding:0 5px;flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;border-radius:5px;background:#1e3a8a;color:#fff;font-size:11px;font-style:normal;font-weight:800;vertical-align:middle}
   .aSymb{flex:none;width:42px;height:44px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;font-size:18px;line-height:1;padding:0}.aSymb.aMuell{background:#fee2e2;border-color:#fca5a5;margin-left:8px}
   .aI{color:#1d4ed8;font:700 20px Georgia,serif!important}.aI.voll{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
-  .aPers{position:relative}.aPers>.aI{position:absolute;top:3px;right:3px;flex:none;width:34px;min-height:34px;height:34px;border-radius:50%;border:1px solid #bfdbfe;background:#fff;color:#1d4ed8;font-size:16px!important;padding:0}.aPers>b{padding-right:32px;min-height:32px}
   .aAngaben{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:14px;color:#0f172a;margin-bottom:12px}.aAngaben span:nth-child(odd){color:#475569}.aStat h3:first-child{margin-top:0}
   .aInfo{display:block;width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font:16px/1.4 inherit;font-family:inherit;color:#0f172a;background:#fff;resize:vertical}
   .aZeile{display:flex;align-items:center;gap:5px;border:1px solid #dbe4ef;border-radius:12px;padding:9px;margin-top:8px}.aZeile>div{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}.aZeile small{display:block;color:#334155;font-size:12.5px;line-height:1.4}
@@ -53,8 +54,7 @@
   root.innerHTML=`<div class="header"><div class="headerTitle">Aufstellung</div></div>
   <div class="wrap"><div class="aTabs" role="tablist"><button type="button" role="tab" data-tab="da">Heute da</button><button type="button" role="tab" data-tab="teams">Mannschaften</button><button type="button" role="tab" data-tab="pool">Spielerpool</button></div>
   <div class="aFilter" role="group" aria-label="Nach Mannschaft filtern"><button type="button" data-filter="0"><small>Vereins&shy;spieler</small></button>${CLUB.map(n=>`<button type="button" data-filter="${n}">${n}.<small>Mannschaft</small></button>`).join('')}</div>
-  <section data-seite="da" class="card"><h2>Wer ist heute da?</h2>
-   <div class="aZwei" style="margin-bottom:8px"><button class="aBtn aAlle" data-a="alleDa" type="button">✓ Alle wählen</button><button class="aBtn r" data-a="alleWeg" type="button">✕ Alle abwählen</button></div>
+  <section data-seite="da" class="card"><div class="aOben"><h2>Wer ist heute da?</h2><button class="aBtn aAlle" data-a="alleDa" type="button">Alle wählen</button><button class="aBtn r" data-a="alleWeg" type="button">Alle abwählen</button></div>
    <div class="aBar"><span class="aCount" id="auf_da"></span><button class="aBtn k" data-a="neu" type="button">Neuer Spieltag</button></div><div class="aDa" id="auf_liste"></div><button class="aBtn p w" style="margin-top:12px" data-a="weiter" type="button">Weiter zu den Mannschaften →</button></section>
   <section data-seite="teams" class="card"><div class="aRunden" id="auf_runden" role="group" aria-label="Begegnung wählen"></div>
    <div class="aFrei"><div class="aFreiKopf"><div class="aRollen" id="auf_rollen"></div><button class="aBtn b k" data-a="spiel" type="button">+ Spiel</button></div><div id="auf_wahl"></div></div><div class="aSpiele" id="auf_spiele"></div>
@@ -79,7 +79,6 @@
   /* ---------- Hilfen ---------- */
   const L=()=>state.lineup,player=id=>L().players.find(p=>p.id===id),match=id=>L().matches.find(m=>m.id===id);
   const badge=r=>r==='Spieler'?'<i class="aPos">•</i>':`<i class="aPos ${LETTER[r]}">${LETTER[r]}</i>`;
-  const roles=p=>p.roles.map(r=>LETTER[r]).join('/')||'–';
   const buzz=ms=>{try{navigator.vibrate?.(ms)}catch(e){}};
   const now=()=>L().matches.filter(m=>m.round===L().round); // Spiele der gewählten Begegnung (in den Daten „round“)
   const slots=id=>L().matches.flatMap(m=>m.teams.flatMap((team,t)=>team.includes(id)?[{m,t,i:team.indexOf(id)}]:[]));
@@ -151,7 +150,7 @@
     const seen=players.filter(visible),nobody='In dieser Auswahl ist noch niemand. Die Mannschaft stellst du im Spielerpool ein.';
     if(tab==='da'){
       $('auf_da').textContent=seen.filter(p=>present.includes(p.id)).length+' von '+seen.length+' anwesend';
-      $('auf_liste').innerHTML=seen.map(p=>{const da=present.includes(p.id),n=esc(playerNick(p));return `<div class="aPers"><b>${n}</b><button type="button" class="aI" data-info="${p.id}" aria-label="Info zu ${n}">i</button>${clubBadge(p)} <small>${roles(p)}</small><div><button type="button" data-da="${p.id}" aria-pressed="${da}" aria-label="${n} ist da">✓</button><button type="button" data-weg="${p.id}" aria-pressed="${!da}" aria-label="${n} ist nicht da">✕</button></div></div>`}).join('')||'<p class="aHint" style="grid-column:1/-1">'+(players.length?nobody:'Noch keine Spieler. Lege sie zuerst im Spielerpool an.')+'</p>';
+      $('auf_liste').innerHTML=seen.map(p=>{const da=present.includes(p.id),n=esc(playerNick(p));return `<div class="aPers"><b>${n}</b><div><button type="button" data-da="${p.id}" aria-pressed="${da}" aria-label="${n} ist da">✓</button><button type="button" data-weg="${p.id}" aria-pressed="${!da}" aria-label="${n} ist nicht da">✕</button></div></div>`}).join('')||'<p class="aHint" style="grid-column:1/-1">'+(players.length?nobody:'Noch keine Spieler. Lege sie zuerst im Spielerpool an.')+'</p>';
     }
     if(tab==='teams'){
       const {rounds,round}=L(),mine=now(),used=new Set(mine.flatMap(m=>m.teams.flat())),all=players.filter(p=>present.includes(p.id)&&!used.has(p.id)),open=all.filter(visible);
@@ -269,6 +268,8 @@
      Aus der Liste sofort, eingesetzte Spieler mit dem Finger nach kurzem Halten, damit Wischen weiter scrollt. */
   let drag=null,skipClick=false;
   const under=(x,y)=>document.elementFromPoint(x,y);
+  // Entscheidend ist die Mitte des Namensschilds über dem Finger, nicht der Finger selbst.
+  const aim=()=>[drag.cx,Math.max(1,drag.cy-14-drag.ghost.offsetHeight/2)];
   function mark(x,y){
     const el=under(x,y),slot=el?.closest('.aPlatz'),team=el?.closest('[data-team]');
     root.querySelectorAll('.ziel,.ueber').forEach(n=>{if(n!==slot&&n!==team)n.classList.remove('ziel','ueber')});
@@ -280,8 +281,8 @@
     const step=()=>{
       if(!drag?.on)return;
       drag.ghost.style.transform=`translate(${drag.cx-drag.ghost.offsetWidth/2}px,${drag.cy-drag.ghost.offsetHeight-14}px)`;
-      const by=drag.cy>innerHeight-70?9:drag.cy<60?-9:0;if(by&&drag.moved)window.scrollBy(0,by);
-      mark(drag.cx,drag.cy);requestAnimationFrame(step);
+      const by=drag.cy>innerHeight-40?9:drag.cy<60?-9:0;if(by&&drag.moved)window.scrollBy(0,by);
+      mark(...aim());requestAnimationFrame(step);
     };step();
   }
   function endDrag(){if(!drag)return;clearTimeout(drag.timer);drag.ghost?.remove();drag=null;root.querySelectorAll('.ziel,.ueber').forEach(n=>n.classList.remove('ziel','ueber'))}
@@ -300,7 +301,8 @@
   });
   document.addEventListener('pointerup',e=>{
     if(!drag||e.pointerId!==drag.pointer)return;
-    const {on,moved,id}=drag,x=e.clientX,y=e.clientY;endDrag();
+    drag.cx=e.clientX;drag.cy=e.clientY;
+    const {on,moved,id}=drag,[x,y]=on?aim():[0,0];endDrag();
     if(!on||!moved)return; // nur getippt
     skipClick=true;setTimeout(()=>{skipClick=false},60);
     const el=under(x,y),team=el?.closest('#lineupView [data-team]'),slot=el?.closest('.aPlatz')?.querySelector('[data-platz]');
@@ -409,29 +411,68 @@
       const n=+o.querySelector('select').value;close();send(done.filter(m=>!n||m.round===n));
     },true],['Abbrechen',close=>close()]]);
   }
-  function send(list){
-    const lines=[];let club=null,round=null;
-    list=[...CLUB,0].flatMap(n=>list.filter(m=>m.club===n).sort((a,b)=>a.round-b.round));
-    list.forEach(m=>{
-      if(m.club!==club){ // Überschrift je Mannschaft
-        if(lines.length)lines.push('');
-        club=m.club;round=null;lines.push(club?`*SPIELAUFSTELLUNG ${club}. MANNSCHAFT*`:'*SPIELAUFSTELLUNG*');
-      }else if(m.round===round)lines.push('────────────────────');
-      if(m.round!==round){round=m.round;if(L().rounds>1)lines.push('',`*${round}. BEGEGNUNG*`)}
-      lines.push(`*SPIEL ${number(m)} – ${m.type.toUpperCase()}*`);
-      // Steht der Gegner nicht in der App, zeigt die Nachricht nur die eigenen Spieler.
-      const both=m.teams.every(team=>team.some(id=>id!==null));
-      m.teams.forEach((team,t)=>{
-        if(team.every(id=>id===null))return;
-        if(both)lines.push(`*TEAM ${TEAM[t]}*`);
-        lines.push('```');
-        team.forEach((id,i)=>lines.push((SLOTS[team.length][i]+':').padEnd(11)+(id===null?'–':playerNick(player(id)))));
-        lines.push('```');
+  /* Verschickt wird ein Bild im Aussehen der App. Kurze Spieltage passen auf ein Bild, sonst gibt es eines je Begegnung. */
+  const plural=(n,one,many)=>n===1?'1 '+one:n+' '+many;
+  function lineupImage(list,day,total){
+    const W=400,clubs=new Set(list.map(m=>m.club)),rounds=[...new Set(list.map(m=>m.round))].sort((a,b)=>a-b);
+    const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
+    const COL={L:['#bbf7d0','#166534'],M:['#fde68a','#854d0e'],S:['#fecaca','#991b1b'],'•':['#e2e8f0','#334155']};
+    const font=(size,bold=true)=>{c.font=`${bold?700:400} ${size}px Roboto,"Segoe UI",system-ui,Arial,sans-serif`};
+    const box=(x,y,w,h,rad,fill,line)=>{c.beginPath();c.moveTo(x+rad,y);c.arcTo(x+w,y,x+w,y+h,rad);c.arcTo(x+w,y+h,x,y+h,rad);c.arcTo(x,y+h,x,y,rad);c.arcTo(x,y,x+w,y,rad);c.closePath();c.fillStyle=fill;c.fill();if(line){c.strokeStyle=line;c.lineWidth=1;c.stroke()}};
+    // Lange Namen werden erst kleiner und dann gekürzt.
+    const put=(s,x,y,size,color,{bold=true,max=W,align='left'}={})=>{
+      let n=size;font(n,bold);while(c.measureText(s).width>max&&n>size*.75){n-=.5;font(n,bold)}
+      if(c.measureText(s).width>max){while(s.length>1&&c.measureText(s+'…').width>max)s=s.slice(0,-1);s+='…'}
+      c.fillStyle=color;c.textAlign=align;c.fillText(s,x,y);return c.measureText(s).width;
+    };
+    const dot=(l,x,y)=>{c.beginPath();c.arc(x,y,10,0,7);c.fillStyle=COL[l][0];c.fill();put(l,x,y+.5,11,COL[l][1],{align:'center'})};
+    const slot=n=>(SLOTS[n]).map(s=>LETTER[s]||'•');
+    const paint=H=>{
+      c.textBaseline='middle';c.fillStyle='#eef4ff';c.fillRect(0,0,W,H);c.fillStyle='#2563eb';c.fillRect(0,0,W,66);
+      const only=clubs.size===1?[...clubs][0]:0;
+      put('Spielaufstellung'+(only?' '+clubName(only):''),16,25,21,'#fff',{max:W-32});
+      put((day>1?plural(day,'Begegnung','Begegnungen')+' · ':'')+plural(total,'Spiel','Spiele'),16,49,14,'#fff',{bold:false});
+      let y=76;
+      rounds.forEach(n=>{
+        const games=list.filter(m=>m.round===n);
+        if(L().rounds>1){box(10,y,W-20,32,8,'#1e3a8a');put(n+'. Begegnung',20,y+16.5,16,'#fff');put(plural(games.length,'Spiel','Spiele'),W-20,y+16.5,13,'#fff',{bold:false,align:'right'});y+=40}
+        [...CLUB,0].forEach(k=>{
+          const own=games.filter(m=>m.club===k);if(!own.length)return;
+          if(clubs.size>1){put(clubName(k),14,y+9,14,'#1e3a8a');y+=22}
+          own.forEach(m=>{
+            // Steht der Gegner nicht in der App, zeigt das Bild nur die eigenen Spieler.
+            const sides=m.teams.map((ids,t)=>({ids,t})).filter(s=>s.ids.some(id=>id!==null)),both=sides.length>1;
+            const inner=(both?25:7)+Math.max(...sides.map(s=>s.ids.length))*26+3,h=34+inner+8;
+            box(10,y,W-20,h,11,'#fff','#cbd5e1');
+            const w=put('Spiel '+number(m),19,y+18,15,'#142033');put(m.type,19+w+6,y+18,14,'#475569',{bold:false});
+            sides.forEach((s,i)=>{
+              const bw=both?160:W-36,x=both&&i?W-18-bw:18;let v=y+34;
+              box(x,v,bw,inner,9,s.t?'#fff1e4':'#e8f1ff');
+              if(both){put('Team '+TEAM[s.t],x+9,v+14,12.5,s.t?'#c2410c':'#1d4ed8');v+=25}else v+=7;
+              slot(s.ids.length).forEach((l,j)=>{dot(l,x+19,v+13+j*26-1);put(s.ids[j]===null?'–':playerNick(player(s.ids[j])),x+35,v+13+j*26,16,'#142033',{max:bw-42})});
+            });
+            if(both)put('gegen',W/2,y+34+inner/2,11,'#475569',{bold:false,align:'center'});
+            y+=h+8;
+          });
+        });
+        y+=4;
       });
-    });
-    const text=lines.join('\n');
-    if(navigator.share)navigator.share({title:'Spielaufstellung',text}).catch(()=>{});
-    else window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
+      if(list.some(m=>m.teams.some(x=>x.length>1))){let x=20;['Leger','Milieu','Schießer'].forEach(s=>{dot(LETTER[s],x+4,y+10);x+=20+put(s,x+19,y+10.5,13,'#334155',{bold:false})+16});y+=30}
+      return y;
+    };
+    const H=paint(10),scale=Math.min(3,Math.sqrt(15e6/(W*H)));
+    canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);c.scale(scale,scale);paint(H);
+    // Ohne Warten erzeugt, sonst erlauben manche Handys das Teilen nach dem Antippen nicht mehr.
+    const raw=atob(canvas.toDataURL('image/png').split(',')[1]),bytes=Uint8Array.from(raw,x=>x.charCodeAt(0));
+    const name=`Spielaufstellung_${localHistoryDate(new Date())}${L().rounds>1&&rounds.length===1?'_Begegnung-'+rounds[0]:''}.png`;
+    return new File([bytes],name,{type:'image/png'});
+  }
+  function send(list){
+    const rounds=[...new Set(list.map(m=>m.round))].sort((a,b)=>a-b);
+    const files=list.length>4&&rounds.length>1?rounds.map(n=>lineupImage(list.filter(m=>m.round===n),rounds.length,list.length)):[lineupImage(list,rounds.length,list.length)];
+    const load=()=>{files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)});showToast(files.length===1?'Bild gespeichert. Du findest es bei den Downloads.':files.length+' Bilder gespeichert. Du findest sie bei den Downloads.')};
+    if(navigator.canShare?.({files}))navigator.share({files}).catch(e=>{if(e.name!=='AbortError')load()});
+    else load();
   }
 
   /* ---------- Übernahme ins Setup ---------- */

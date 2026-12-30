@@ -8,11 +8,11 @@
 - Falls das Repository öffentlich ist: nie Backups oder echte Spielernamen einchecken.
 - `zentrale.js`: Fuchs oben links (Tippfolge 3–2–1), PIN, Fuchs-Zentrale, Test-Zentrale und Info-Seiten. `STAND` und `NEU` bei jedem Update anpassen, Info-Texte aktuell halten.
 - PIN und Signierschlüssel sind dieselben wie bei der Boule Arena. Hier stehen nur PIN-Prüfsumme und öffentlicher Schlüssel. PIN, privaten Schlüssel und `.bau`-Dateien nie einchecken und nicht als Text im Chat erfragen.
-- Für Testdateien (`.bau`) den Eigentümer bitten, seine private Datei `Boule_Arena_Startdatei_PRIVAT.txt` hochzuladen: Darin steht der Signierschlüssel, er gilt für beide Apps. Schlüssel nur vorübergehend im Scratchpad ablegen, danach löschen.
+- Für Testdateien (`.bau`) den Eigentümer bitten, seine private Datei `Boule_Spielanalyse_Startdatei_PRIVAT.txt` hochzuladen (die der Boule Arena geht auch): Darin steht der Signierschlüssel, er gilt für beide Apps. Schlüssel nur vorübergehend im Scratchpad ablegen, danach löschen.
 - Testdatei: Änderungen einbauen, Version NICHT erhöhen (sie muss zur installierten Version passen), dann `tools/testdatei.py`. Veröffentlichen erst nach ausdrücklichem Go des Eigentümers.
 - Adresse: https://spielanalyse.fuchs-boule.de (endgültig, Wunsch des Eigentümers). DNS bei Febas: `spielanalyse` CNAME `fuchs009.github.io`, TTL 3600, eingetragen am 29.12.2026. Dateien `CNAME` und `.nojekyll` nie löschen.
 - Impressum und Datenschutz stehen in `zentrale.js` (`LEGAL`). Name, Anschrift und E-Mail sind dieselben wie in Boule Arena und Mein Gehalt: bei Änderungen alle anpassen.
-- Nach jeder Veröffentlichung dem Eigentümer eine aktualisierte `Boule_Spielanalyse_Startdatei.txt` schicken (Stand, Version, offene Punkte). Sie enthält keine PIN und keinen Schlüssel und wird nicht eingecheckt.
+- Nach jeder Veröffentlichung dem Eigentümer eine aktualisierte `Boule_Spielanalyse_Startdatei_PRIVAT.txt` schicken (Stand, Version, offene Punkte), auf seinen ausdrücklichen Wunsch mit dem Schlüssel aus der hochgeladenen Startdatei. Nie mit PIN, nie einchecken.
 - Alte HTML-Datei in WhatsApp: speichert Spiele nicht dauerhaft und kann keine Dateien exportieren (geprüft am 29.12.2026). Auslesen per Hilfsdatei ging dort nicht. Notlösung: Backup-JSON (version 1) nach Bildschirmfotos bauen.
 - Info-Seiten (`INFO` in `zentrale.js`): als aufklappbare Fragen und Antworten, sehr ausführlich, immer mit Schaubildern (`bild`, `weg`, `ampel`, `muster`), nicht nur Text. Auf den Seiten der Aufstellung selbst stehen dafür keine Erklärtexte (Wunsch des Eigentümers: Platz sparen). Bei neuen oder geänderten Funktionen mitpflegen, ebenso die Erklärungen in der Fuchs-Zentrale.
 - Speichern (`savePersistentData`): Hat ein anderes Fenster inzwischen gespeichert, wird dessen Stand übernommen statt überschrieben. Importierte Einträge laufen immer durch `sanitizeHistories`.
@@ -27,5 +27,6 @@
 - Zurückgestellt: Regeln und Zählen beim Aushelfen in anderen Mannschaften. Historie und Statistik sollen nicht nach Mannschaft gefiltert werden.
 - Begegnungen (in den Daten „round“, in der Anzeige immer „1. Begegnung“, Wunsch des Eigentümers): `lineup.rounds` (Anzahl), `lineup.round` (gewählt), `round` je Spiel. In einer Begegnung ist jeder nur einmal einsetzbar, in der nächsten wieder frei. Verschicken: Begegnung oder ganzer Tag, immer nur die gerade gefilterten Mannschaften. Übernahme ins Setup nur je Begegnung (vier Plätze).
 - Spielkarten: nur „Spiel 1 Doublette“ ohne Mannschaftsname (Wunsch des Eigentümers), in der Begegnung durchgezählt.
+- Verschicken: als Bild (`lineupImage`), Aussehen „Vorschlag 3“ vom Eigentümer ausgewählt. Bis vier Spiele ein Bild, sonst eines je Begegnung. „Heute da“ zeigt nur Name, ✓ und ✕. Beim Ziehen zählt die Mitte des Namensschilds.
 - Filter: „Vereinsspieler“ allein zeigt alle, zusammen mit Mannschaften zusätzlich nur die ohne feste Mannschaft. Er filtert auch die Spiele.
 - „Zurück“-Taste (nur Android, `pwa.js`): schließt das oberste Fenster. Neue Fenster in die Liste `WINDOWS` eintragen, `dialog()` ist schon dabei. Jedes Fenster muss in den Bildschirm passen und scrollen.
