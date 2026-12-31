@@ -6059,7 +6059,7 @@ function syncModeUI(){
   modeSelect.value=board.mode ? String(board.mode) : "";
   const locked=boardHasData(board);
   modeSelect.classList.toggle("locked",locked);
-  document.getElementById("modeHint").textContent=locked?"Für dieses Spiel ist der Modus jetzt gesperrt, weil schon Daten oder Notizen erfasst wurden. Nach „Spielverlauf löschen“ kannst du ihn wieder ändern.":"Du kannst den Modus noch wechseln, solange keine Daten oder Notizen erfasst wurden.";
+  document.getElementById("modeHint").textContent=locked?"Für dieses Spiel ist der Modus jetzt gesperrt, weil schon Daten oder Notizen erfasst wurden. Nach „Spiel löschen“ im Live-Spiel kannst du ihn wieder ändern.":"Du kannst den Modus noch wechseln, solange keine Daten oder Notizen erfasst wurden.";
   const modeLabel = board.mode===1 ? "Tête" : board.mode===2 ? "Doublette" : board.mode===3 ? "Triplette" : "Kein Modus";
   const gameTypeLabel = board.gameType || "Keine Spielart";
   const locationLabel = board.location || "Kein Ort";
@@ -6083,7 +6083,7 @@ function syncSetupUI(){
   if(document.getElementById("setupInfoCounter")) document.getElementById("setupInfoCounter").textContent=String((board.info||"").length) + "/100";
   const locked=boardHasData(board);
   document.getElementById("setupModeSelect").classList.toggle("locked",locked);
-  document.getElementById("setupModeHint").textContent=locked?"Der Modus ist für dieses Spiel gesperrt, weil schon Daten oder Notizen erfasst wurden. Nach „Spielverlauf löschen“ kannst du ihn wieder ändern.":"";
+  document.getElementById("setupModeHint").textContent=locked?"Der Modus ist für dieses Spiel gesperrt, weil schon Daten oder Notizen erfasst wurden. Nach „Spiel löschen“ im Live-Spiel kannst du ihn wieder ändern.":"";
   document.getElementById("setupModeHint").classList.toggle("hidden",!locked);
   const root=document.getElementById("setupPlayers");
   const count = Number(board.mode) || 0;
