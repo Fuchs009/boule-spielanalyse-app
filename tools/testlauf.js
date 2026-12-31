@@ -151,6 +151,8 @@ const SPIELER=['Anna','Bodo','Cleo','Dora','Emil','Frida','Gerd','Hanne'].map((n
       await p.locator('button',{hasText:'Was ist neu?'}).click();ok('Was ist neu '+w,await p.locator('.neuAuf').count()>5&&await p.evaluate(()=>{const c=document.querySelector('.pwaCard');return c.scrollWidth<=c.clientWidth}));await bild(p,'was-ist-neu-'+w);await p.locator('.pwaKreuz').click();
       await p.evaluate(()=>forceCloseSettings());
       for(const t of ['Impressum','Datenschutz']){await p.locator('#setupView,#historyView,#lineupView,#liveView').locator(`[data-legal=${t}]:visible`).first().click();ok(t+' '+w,await p.locator('.pwaCard').isVisible());await p.locator('.pwaKreuz').click()}
+      await p.locator('[data-weiter]:visible').first().click();const wege=await p.$$eval('.pwaCard a',l=>l.map(a=>decodeURIComponent(a.href)));await bild(p,'weiterleiten-'+w);
+      ok('Weiterleiten '+w,wege.length===2&&/^https:\/\/wa\.me\//.test(wege[0])&&/^mailto:\?/.test(wege[1])&&wege.every(x=>x.includes('https://spielanalyse.fuchs-boule.de/')&&!/Anna|Bodo/.test(x))&&await quer(p)<=0,wege);await p.locator('.pwaCard button',{hasText:'Schließen'}).click();
       await ende('Infos '+w,p);
     }])),
     async Zentrale(){

@@ -2,6 +2,10 @@
    Nach dem Gleichheitszeichen steht reines JSON, weil die alte Version diese Datei vor dem Update liest.
    Aufbau: [Version, Datum, [[Art (neu, anders, behoben), Symbol, Titel, Text], ...]] */
 window.FUCHS_NEUIGKEITEN=[
+["1.7.0","31.12.2026",[
+ ["neu", "📤", "App weiterleiten", "Unten auf jeder Seite neben Impressum und Datenschutz: Schick den Link zur App per WhatsApp oder E-Mail. Deine Spiele und Spieler sind nicht dabei."],
+ ["anders", "📄", "Impressum und Datenschutz", "Das Impressum ist jetzt in allen Fuchs-Apps gleich, der Datenschutz auf dem neuesten Stand."]
+]],
 ["1.6.0","31.12.2026",[
  ["neu", "📤", "Mehrere Spieler teilen", "Beim Teilen in der Historie wählst du einen, mehrere oder alle Spieler. Jeder bekommt eine eigene Karte, alle gehen auf einmal raus."],
  ["neu", "🏷️", "Position beim Auswechseln", "Unter jedem Namen steht, ob er Leger, Milieu oder Schießer ist."],
