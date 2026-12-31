@@ -2,7 +2,7 @@
 /* PWA-Schicht: Installation, Updates, Datenübernahme, Sichern/Teilen auf iPhone/iPad.
    Die eigentliche App steht unverändert in index.html. */
 (function(){
-  const APP_VERSION='1.4.0';
+  const APP_VERSION='1.4.1';
   const START_KEY='fuchs_boule_spielanalyse_start_v1';
   const ua=navigator.userAgent;
   const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -18,6 +18,8 @@
   .pwaCard{background:#fff;color:#0f172a;border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:88vh;overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.3)}
   .pwaCard h2{font-size:19px;margin:0 0 8px}.pwaCard p,.pwaCard li{font-size:15px;line-height:1.45;color:#334155}
   .pwaCard p{margin:0 0 10px}.pwaCard ol{margin:0 0 12px;padding-left:22px}
+  .pwaCard.mitKreuz{padding-top:0}.pwaKopf{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;margin:0 -18px 6px;padding:10px 12px 8px 18px;background:#fff}.pwaKopf h2{flex:1;min-width:0;margin:0}
+  .pwaKreuz{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:#e2e8f0;color:#0f172a;font-size:20px;font-weight:800;line-height:1;padding:0;cursor:pointer}
   .pwaBtn{display:block;width:100%;border:none;border-radius:14px;padding:13px;margin-top:8px;font-size:16px;font-weight:800;background:#e2e8f0;color:#334155;cursor:pointer}
   .pwaBtn.main{background:#2563eb;color:#fff}
   .pwaUpdate{position:fixed;left:12px;right:12px;bottom:12px;z-index:99970;max-width:480px;margin:0 auto;background:#0f172a;color:#fff;border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;font-size:14px}
@@ -25,11 +27,16 @@
   .pwaVersion{font-size:12px;color:#475569;margin-top:10px}`;
   document.head.appendChild(css);
 
-  function dialog(title,html,buttons){
+  // kreuz: ✕ oben rechts, das beim Scrollen stehen bleibt (für lange Fenster zum Lesen).
+  function dialog(title,html,buttons,kreuz){
     const o=document.createElement('div');o.className='pwaOverlay';
     const c=document.createElement('div');c.className='pwaCard';c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.setAttribute('aria-label',title);
     const h=document.createElement('h2');h.textContent=title;
     const b=document.createElement('div');b.innerHTML=html;c.append(h,b);
+    if(kreuz){
+      const k=document.createElement('div'),x=document.createElement('button');k.className='pwaKopf';c.classList.add('mitKreuz');
+      x.type='button';x.className='pwaKreuz';x.textContent='✕';x.setAttribute('aria-label','Schließen');x.onclick=()=>o.remove();k.append(h,x);c.prepend(k);
+    }
     buttons.forEach(([text,fn,main])=>{const x=document.createElement('button');x.type='button';x.className='pwaBtn'+(main?' main':'');x.textContent=text;x.onclick=()=>fn(()=>o.remove());c.append(x)});
     if(!TEST&&/install|Hast du/.test(title)){const l=document.createElement('div');l.className='legalLinks';l.style.paddingBottom='0';l.innerHTML='<button type="button" data-legal="Impressum">Impressum</button> · <button type="button" data-legal="Datenschutz">Datenschutz</button>';c.append(l)}
     o.append(c);document.body.append(o);return o;

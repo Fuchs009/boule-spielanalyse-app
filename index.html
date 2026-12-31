@@ -7579,6 +7579,8 @@ const CLUB_TEAMS = [1,2,3,4], MAX_ROUNDS = 30;
 const LINEUP_SIZES = {'Tête':[1,1],'Doublette':[2,2],'Triplette':[3,3],'Mischmasch':[2,3]};
 const nameKey = n => String(n ?? '').trim().toLowerCase();
 const playerNick = p => (p.nickname || (p.first + ' ' + p.last)).trim();
+// Der Pool ist immer alphabetisch nach Anzeigename sortiert (Ä wie A, „Spieler 2“ vor „Spieler 10“).
+const sortPool = players => players.sort((a,b) => playerNick(a).localeCompare(playerNick(b), 'de', {numeric:true}));
 function sanitizePoolPlayer(p){
   const s = v => String(v ?? '').trim();
   const q = {id:Number(p.id), first:s(p.first), last:s(p.last), nickname:s(p.nickname), note:s(p.note).slice(0,500),
@@ -7606,7 +7608,7 @@ function sanitizeLineup(raw){
     }))
   }));
   const rounds = matches.reduce((max,m) => Math.max(max, m.round), int(raw?.rounds));
-  return {players, present, matches, rounds, round:Math.min(int(raw?.round), rounds)};
+  return {players:sortPool(players), present, matches, rounds, round:Math.min(int(raw?.round), rounds)};
 }
 const nextPoolId = players => players.reduce((max,p) => Math.max(max, p.id), 0) + 1;
 // Pool und Namensliste abgleichen: fehlende Namen kommen in den Pool, mit onlyNames gilt genau die Namensliste.

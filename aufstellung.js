@@ -88,7 +88,7 @@
   const title=m=>'Spiel '+number(m);
   const place=m=>(L().rounds>1?m.round+'. Begegnung · ':'')+title(m);
   const touched=m=>{m.changed=true};
-  function save(){state.playerLibrary=L().players.map(playerNick);const ok=savePersistentData();draw();return ok}
+  function save(){sortPool(L().players);state.playerLibrary=L().players.map(playerNick);const ok=savePersistentData();draw();return ok}
   function takeOut(id,list=slots(id).filter(s=>s.m.round===L().round)){list.forEach(s=>{s.m.teams[s.t][s.i]=null;if(s.m.teams[s.t].every(x=>x===null))s.m.manual[s.t]=false;touched(s.m)})}
 
   /* ---------- Positionen ---------- */
@@ -447,13 +447,12 @@
           own.forEach(m=>{
             // Steht der Gegner nicht in der App, zeigt das Bild nur die eigenen Spieler.
             const sides=m.teams.map((ids,t)=>({ids,t})).filter(s=>s.ids.some(id=>id!==null)),both=sides.length>1;
-            const inner=(both?25:7)+Math.max(...sides.map(s=>s.ids.length))*26+3,h=34+inner+8;
+            const inner=7+Math.max(...sides.map(s=>s.ids.length))*26+3,h=34+inner+8;
             box(10,y,W-20,h,11,'#fff','#cbd5e1');
             const w=put('Spiel '+number(m),19,y+18,15,'#142033');put(m.type,19+w+6,y+18,14,'#475569',{bold:false});
             sides.forEach((s,i)=>{
-              const bw=both?160:W-36,x=both&&i?W-18-bw:18;let v=y+34;
-              box(x,v,bw,inner,9,s.t?'#fff1e4':'#e8f1ff');
-              if(both){put('Team '+TEAM[s.t],x+9,v+14,12.5,s.t?'#c2410c':'#1d4ed8');v+=25}else v+=7;
+              const bw=both?160:W-36,x=both&&i?W-18-bw:18;const v=y+41;
+              box(x,y+34,bw,inner,9,s.t?'#fff1e4':'#e8f1ff');
               slot(s.ids.length).forEach((l,j)=>{dot(l,x+19,v+13+j*26-1);put(s.ids[j]===null?'–':playerNick(player(s.ids[j])),x+35,v+13+j*26,16,'#142033',{max:bw-42})});
             });
             if(both)put('gegen',W/2,y+34+inner/2,11,'#475569',{bold:false,align:'center'});
