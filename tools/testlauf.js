@@ -80,10 +80,18 @@ const SPIELER=['Anna','Bodo','Cleo','Dora','Emil','Frida','Gerd','Hanne'].map((n
       ok('Sechs Kugeln',await p.evaluate(()=>state.boards.game1.players[0].history.length===6));ok('Quote stimmt',await p.locator('#teamPercent').textContent()==='67%'||await p.evaluate(()=>getStats(state.boards.game1.players[0]).percent===67));
       await p.locator('button',{hasText:'Letzte Kugel zurück'}).first().click();ok('Kugel zurücknehmen',await p.evaluate(()=>state.boards.game1.players[0].history.length===5));await bild(p,'live');
       await p.locator('#players .noteBtn').first().click();await p.fill('#playerNoteModalTextarea','Testnotiz');await p.locator('#playerNoteModal button',{hasText:'Speichern'}).click();ok('Notiz',await p.evaluate(()=>state.boards.game1.players[0].note==='Testnotiz'));
-      await p.locator('button:visible',{hasText:/^(Spielerwechsel|Wechsel)$/}).first().click();await p.locator('#swapBody button',{hasText:'Bodo'}).click();
-      if(!await p.locator('#swapBody button',{hasText:'Emil'}).count())await p.locator('#swapBody button',{hasText:'Weitere'}).click();
-      await p.locator('#swapBody button',{hasText:'Emil'}).click();await p.click('#swapOkBtn');ok('Spielerwechsel',await p.evaluate(()=>state.boards.game1.players.some(x=>x.name==='Emil')));
+      await p.locator('button:visible',{hasText:/^(Spielerwechsel|Wechsel)$/}).first().click();ok('Position beim Auswechseln',await p.locator('#swapBody [data-name=Bodo]').locator('small').textContent()==='Milieu');await p.locator('#swapBody [data-name=Bodo]').click();await bild(p,'wechsel');
+      if(!await p.locator('#swapBody [data-name=Emil]').count())await p.locator('#swapBody button',{hasText:'Weitere'}).click();
+      await bild(p,'wechsel-rein');await p.locator('#swapBody [data-name=Emil]').click();await p.click('#swapOkBtn');ok('Spielerwechsel',await p.evaluate(()=>state.boards.game1.players.some(x=>x.name==='Emil')));
       await p.evaluate(()=>window.openSetupView());ok('Gesperrter Modus erklärt',(await p.locator('#setupModeHint').textContent()).includes('„Spiel löschen“ im Live-Spiel')&&await p.locator('#setupModeHint').isVisible());
+      const live=()=>p.locator('#setupView .hauptNav button',{hasText:'Live-Spiel'}).click();
+      await p.selectOption('#setupGameSelect','game4');await p.selectOption('#setupTypeSelect','Pokalspiel');await p.fill('#setupLocationInput','Teststadt');await live();
+      ok('Leeres Spiel führt zum laufenden',await p.evaluate(()=>!document.getElementById('liveView').classList.contains('hidden')&&currentGameKey()==='game1'));
+      ok('Eingaben in Spiel 4 bleiben',await p.evaluate(()=>state.boards.game4.location==='Teststadt'&&state.boards.game4.gameType==='Pokalspiel'));
+      // Spiel 2 ist eröffnet, aber noch ohne Kugel, und wurde zuletzt gezeigt
+      await p.evaluate(()=>{const g=state.boards.game2=makeBoard(1);g.gameType='Pokalspiel';g.players[0].name='Gerd';setCurrentGameOnAllSelectors('game2');syncModeUI();render()});
+      await p.locator('#liveView .hauptNav button',{hasText:'Setup'}).click();await p.selectOption('#setupGameSelect','game3');await live();ok('Zuletzt gezeigtes Spiel',await p.evaluate(()=>currentGameKey()==='game2'));
+      await p.evaluate(()=>{state.boards.game2=makeBoard(0);setCurrentGameOnAllSelectors('game1');syncModeUI();syncSetupUI();render()});
       await p.evaluate(()=>window.openLiveView());await p.click('.liveAktionen .sichern');await p.click('#scorePromptOverlay .scoreBtn');
       for(let i=0;i<13;i++)await p.locator('#scoreEntryOverlay .scoreStepBtn').nth(0).click();for(let i=0;i<8;i++)await p.locator('#scoreEntryOverlay .scoreStepBtn').nth(2).click();
       await p.locator('#scoreEntryOverlay .scoreBtn').click();await p.waitForTimeout(400);
@@ -92,7 +100,26 @@ const SPIELER=['Anna','Bodo','Cleo','Dora','Emil','Frida','Gerd','Hanne'].map((n
       await p.evaluate(()=>window.openHistoryView());await bild(p,'historie',{fullPage:true});
       const karten=()=>p.locator('.historyFavoriteBtn').count();ok('Karte in der Historie',await karten()===1);
       await p.selectOption('#historyModeFilter','3');ok('Filter blendet aus',await karten()===0);await p.selectOption('#historyModeFilter','2');ok('Filter zeigt',await karten()===1);
-      await p.locator('.historyFavoriteBtn').click();ok('Favorit',await p.evaluate(()=>state.savedHistories[0].favorite));
+      const gruen=()=>p.evaluate(()=>[...document.querySelectorAll('.historyFilters .filterField>:is(select,button,input[type=date])')].filter(x=>getComputedStyle(x).backgroundColor==='rgb(220, 252, 231)').map(x=>x.id).join());
+      ok('Ein Filter ist grün',await gruen()==='historyModeFilter',await gruen());
+      await p.selectOption('#historyGameTypeFilter','Pokalspiel');await p.selectOption('#historyLocationFilter','Musterstadt');await p.selectOption('#historyResultFilter','win');await p.fill('#historyDateFrom','2020-01-01');await p.fill('#historyDateTo','2099-01-01');
+      await p.click('#playerFilterBtn');await p.locator('#historyPlayerCheckboxList label',{hasText:'Anna'}).click();await p.locator('#historyPlayerModal button:visible',{hasText:/Übernehmen|Anwenden|OK|Fertig/}).last().click();
+      await p.locator('.historyFavoriteBtn').click();await p.selectOption('#historyFavoriteFilter','fav');ok('Alle acht Filter grün',(await gruen()).split(',').length===8,await gruen());await bild(p,'filter');
+      await p.evaluate(()=>{document.querySelectorAll('.historyFilters select,.historyFilters input[type=date]').forEach(x=>x.value='');renderHistory()});ok('Nur Spielername noch grün',await gruen()==='playerFilterBtn',await gruen());
+      await p.click('#playerFilterBtn');await p.locator('#historyPlayerCheckboxList label',{hasText:'Anna'}).click();await p.locator('#historyPlayerModal button:visible',{hasText:/Übernehmen|Anwenden|OK|Fertig/}).last().click();ok('Alle Filter wieder weiß',await gruen()==='',await gruen());
+      // Teilen: mehrere Spieler, Notiz nur mit Haken
+      await p.click('.historyShare');const teil=p.locator('.historyPlayerShareOk'),hak=p.locator('.historyPlayerShareNote');
+      ok('Ohne Auswahl gesperrt',await teil.isDisabled());await p.locator('.historyPlayerShareOption',{hasText:'Cleo'}).click();ok('Ohne Notiz kein Haken',!await hak.isVisible()&&await teil.textContent()==='Karte teilen');
+      await p.click('.historyPlayerShareAll');ok('Alle ausgewählt',await teil.textContent()==='5 Karten teilen'&&await hak.isVisible()&&!await hak.locator('input').isChecked());await bild(p,'teilen-auswahl');
+      const laden=[];p.on('download',d=>laden.push(d));await teil.click();await p.waitForTimeout(1500);ok('Fünf Karten',new Set(laden.map(d=>d.suggestedFilename())).size===5,laden.map(d=>d.suggestedFilename()));
+      for(const d of laden)await d.saveAs(BILDER+'/karte-'+d.suggestedFilename());
+      ok('Notiz macht die Karte länger',await p.evaluate(async()=>{const h=async note=>(await createImageBitmap(historyShareCard(state.savedHistories[0].id,{playerName:'Anna',note}))).height;return await h(true)>await h(false)}));
+      await p.click('.historyShare');ok('Haken ist wieder aus',!await hak.locator('input').isChecked());await p.locator('.historyPlayerShareOption',{hasText:'Anna'}).click();await hak.click();
+      const [mit]=await Promise.all([p.waitForEvent('download'),teil.click()]);await mit.saveAs(BILDER+'/karte-mit-notiz.png');
+      await p.evaluate(()=>{window.geteilt=null;Object.assign(FuchsPWA,{isAndroid:true});navigator.canShare=()=>true;navigator.share=async d=>{window.geteilt=d.files.length}});
+      await p.click('.historyShare');await p.click('.historyPlayerShareAll');await teil.click();await p.waitForTimeout(800);ok('Android teilt alle auf einmal',await p.evaluate(()=>geteilt)===5);
+      await p.locator('.historyCheckbox').first().check();await p.evaluate(()=>{FuchsPWA.isAndroid=false});const [sk]=await Promise.all([p.waitForEvent('download'),p.locator('.historyActionBtn.export').click()]);await sk.saveAs(BILDER+'/statuskarte.png');
+      ok('Favorit',await p.evaluate(()=>state.savedHistories[0].favorite));
       await p.click('.statKnopf');await p.locator('.stInhalt [data-p]').first().click();ok('Statistik',(await p.locator('.stInhalt').textContent()).includes('Entwicklung'));await bild(p,'statistik');
       await ende('Spiel',p);
     },
@@ -119,7 +146,7 @@ const SPIELER=['Anna','Bodo','Cleo','Dora','Emil','Frida','Gerd','Hanne'].map((n
         await p.evaluate(f=>window[f](),auf);if(name!=='settings')ok(name+' '+w+' nicht zu breit',await quer(p)<=0);
         await p.locator((name==='settings'?'#settingsOverlay':'#'+{history:'historyView',lineup:'lineupView',live:'liveView',setup:'setupView'}[name])+' .infoBtn').click();
         const r=await p.evaluate(()=>{const c=document.querySelector('.pwaCard');c.querySelectorAll('details').forEach(d=>d.open=true);return [c.querySelectorAll('details').length,c.scrollWidth-c.clientWidth,/undefined|NaN|\[object/.test(c.textContent)]});
-        ok('Info '+name+' '+w,r[0]>4&&r[1]<=0&&!r[2],r);await p.locator('.pwaKreuz').click();
+        ok('Schaubilder '+name+' '+w+' passen',await p.evaluate(()=>[...document.querySelectorAll('.pwaCard .bild')].every(b=>b.scrollWidth<=b.clientWidth+1)));ok('Info '+name+' '+w,r[0]>4&&r[1]<=0&&!r[2],r);await p.locator('.pwaKreuz').click();
       }
       await p.locator('button',{hasText:'Was ist neu?'}).click();ok('Was ist neu '+w,await p.locator('.neuAuf').count()>5&&await p.evaluate(()=>{const c=document.querySelector('.pwaCard');return c.scrollWidth<=c.clientWidth}));await bild(p,'was-ist-neu-'+w);await p.locator('.pwaKreuz').click();
       await p.evaluate(()=>forceCloseSettings());

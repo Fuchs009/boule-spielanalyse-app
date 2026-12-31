@@ -2,7 +2,7 @@
 /* PWA-Schicht: Installation, Updates, Datenübernahme, Sichern/Teilen auf iPhone/iPad.
    Die eigentliche App steht unverändert in index.html. */
 (function(){
-  const APP_VERSION='1.5.0';
+  const APP_VERSION='1.6.0';
   const START_KEY='fuchs_boule_spielanalyse_start_v1';
   const ua=navigator.userAgent;
   const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -129,10 +129,11 @@
   /* ---------- Datei sichern/teilen auf iPhone und iPad ----------
      Normale Downloads sind in installierten iOS-Apps unzuverlässig. */
   if(isIOS&&navigator.canShare){
-    const offer=(file,onDone)=>{
-      if(!navigator.canShare({files:[file]}))return false;
-      dialog('Datei ist fertig','<p>Tippe auf „Sichern oder teilen“. Mit <b>„In Dateien sichern“</b> bleibt sie auf deinem Gerät.</p>',[
-        ['Sichern oder teilen',async close=>{try{await navigator.share({files:[file]});close();onDone?.()}catch(e){if(e.name!=='AbortError')showToast('Teilen hat nicht geklappt. Bitte noch einmal tippen.')}},true],
+    const offer=(file,onDone)=>{ // eine Datei oder eine Liste
+      const files=[].concat(file),mehr=files.length>1;
+      if(!navigator.canShare({files}))return false;
+      dialog(mehr?files.length+' Dateien sind fertig':'Datei ist fertig',`<p>Tippe auf „Sichern oder teilen“. Mit <b>„In Dateien sichern“</b> ${mehr?'bleiben':'bleibt'} sie auf deinem Gerät.</p>`,[
+        ['Sichern oder teilen',async close=>{try{await navigator.share({files});close();onDone?.()}catch(e){if(e.name!=='AbortError')showToast('Teilen hat nicht geklappt. Bitte noch einmal tippen.')}},true],
         ['Schließen',close=>close()]]);
       return true;
     };

@@ -2,6 +2,15 @@
    Nach dem Gleichheitszeichen steht reines JSON, weil die alte Version diese Datei vor dem Update liest.
    Aufbau: [Version, Datum, [[Art (neu, anders, behoben), Symbol, Titel, Text], ...]] */
 window.FUCHS_NEUIGKEITEN=[
+["1.6.0","31.12.2026",[
+ ["neu", "📤", "Mehrere Spieler teilen", "Beim Teilen in der Historie wählst du einen, mehrere oder alle Spieler. Jeder bekommt eine eigene Karte, alle gehen auf einmal raus."],
+ ["neu", "🏷️", "Position beim Auswechseln", "Unter jedem Namen steht, ob er Leger, Milieu oder Schießer ist."],
+ ["neu", "🟢", "Gesetzte Filter erkennen", "In der Historie ist jedes Feld hellgrün, in dem ein Filter gesetzt ist."],
+ ["neu", "🖼️", "Mehr Schaubilder in den Info-Seiten", "Fast jede Antwort hinter dem Info-Knopf hat jetzt ein Bild."],
+ ["anders", "📝", "Notizen nur mit Haken auf der Karte", "Beim Teilen kommt die Notiz nur mit, wenn du „Notizen mit auf die Karten“ ankreuzt."],
+ ["anders", "🔤", "Neue Überschrift auf den Karten", "Oben steht nur noch „Boule-Spielanalyse“."],
+ ["behoben", "🎯", "Vom Setup ins Live-Spiel", "Läuft ein Spiel, kommst du immer dorthin, auch wenn das gewählte Spiel noch leer ist."]
+]],
 ["1.5.0","31.12.2026",[
  ["neu", "🦊", "Großes Update-Fenster", "Gibt es eine neue Version, zeigt der Fuchs sie in einem großen Fenster: von welcher Version auf welche. „Was ist neu / anders?“ lässt sich aufklappen. Vorher war das nur eine kleine Zeile unten."],
  ["neu", "🎉", "Nach dem Update", "Kamst du ohne das große Fenster auf die neue Version, zeigt die App beim nächsten Start, was sich geändert hat."],

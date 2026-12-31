@@ -210,6 +210,7 @@
   .swapTeams{display:grid;grid-template-columns:1fr 1fr;gap:10px}.swapTeams.eins{grid-template-columns:1fr}.swapTeams>div>b{display:block;font-size:14px;color:#1d4ed8;margin-bottom:6px}.swapTeams>div+div>b{color:#c2410c}
   .swapList{display:grid;gap:7px}.swapList.ersatz{grid-template-columns:repeat(3,minmax(0,1fr))}.swapBody h3{font-size:14px;color:#475569;margin:12px 0 6px}.swapBody h3:first-child{margin-top:0}
   .swapOption{min-width:0;min-height:44px;border:1px solid #93b4f5;background:#eff6ff;color:#1e3a8a;border-radius:11px;padding:6px 8px;font-family:inherit;font-size:15px;font-weight:700;line-height:1.2;overflow-wrap:anywhere;cursor:pointer;text-align:center}
+  .swapOption small{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:#475569;overflow-wrap:normal}
   .swapMehr{width:100%;min-height:44px;margin-top:10px;border:1px dashed #1d4ed8;border-radius:11px;background:#fff;color:#1d4ed8;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
   .swapFazit{margin-top:10px;padding:9px 10px;border-radius:11px;background:#f1f5f9;font-size:15px;font-weight:700;text-align:center;overflow-wrap:anywhere}.swapFazit .raus{color:#991b1b}.swapFazit .rein{color:#166534}
   .swapOption.selected{background:#dcfce7;border-color:#16a34a;color:#166534}
@@ -6724,17 +6725,23 @@ function updateSelectionCount(){
 
 
 // Android öffnet gleich das Teilen-Fenster. iPhone: eigenes Fenster in pwa.js, sonst Download.
-function shareCanvas(canvas, name){
-  const url = canvas.toDataURL('image/png');
-  const load = () => { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); };
-  if(window.FuchsPWA?.isAndroid && navigator.canShare){
-    const file = new File([Uint8Array.from(atob(url.split(',')[1]), c => c.charCodeAt(0))], name, {type:'image/png'});
-    if(navigator.canShare({files:[file]})){
-      navigator.share({files:[file]}).catch(e => { if(e.name !== 'AbortError'){ load(); showToast('Bild gespeichert. Du findest es bei den Downloads.'); } });
-      return;
-    }
+function canvasFile(canvas, name){
+  const raw = atob(canvas.toDataURL('image/png').split(',')[1]);
+  return new File([Uint8Array.from(raw, c => c.charCodeAt(0))], name, {type:'image/png'});
+}
+function shareImages(files){
+  const load = () => {
+    files.forEach(f => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name;
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    });
+    showToast(files.length === 1 ? 'Bild gespeichert. Du findest es bei den Downloads.' : files.length + ' Bilder gespeichert. Du findest sie bei den Downloads.');
+  };
+  if(window.FuchsPWA?.isAndroid && navigator.canShare?.({files})){
+    navigator.share({files}).catch(e => { if(e.name !== 'AbortError') load(); });
+    return;
   }
-  load();
+  if(!window.FuchsPWA?.shareFile(files)) load();
 }
 function exportSelectedHistories(){
   try {
@@ -6943,7 +6950,7 @@ function exportSelectedHistories(){
 
   ctx.fillStyle = '#0f172a';
   ctx.font = 'bold 48px Arial';
-  ctx.fillText('FUCHS Boule-App', padding, 60);
+  ctx.fillText('Boule-Spielanalyse', padding, 60);
   ctx.fillStyle = '#334155';
   ctx.font = '42px Arial';
   ctx.fillText('geteilter Spielverlauf', padding, 116);
@@ -7094,7 +7101,7 @@ function exportSelectedHistories(){
     ctx.font = '68px Arial';
     ctx.fillText('🦊', width - 142, 108);
   }
-  shareCanvas(canvas, 'FUCHS_Boule-App_Teilen.png');
+  shareImages([canvasFile(canvas, 'Boule-Spielanalyse.png')]);
   }
 
   foxImgPreload.onload = drawExport;
@@ -7256,7 +7263,7 @@ function renderHistory(){
   const resultFilter = resultFilterEl ? normalizeResultLabel(resultFilterEl.value || "") : "";
   const fromFilter = fromEl ? String(fromEl.value || "").trim() : "";
   const toFilter = toEl ? String(toEl.value || "").trim() : "";
- populateHistoryFilterOptions(); const root=document.getElementById('historyList'); const filtered = state.savedHistories.filter(historyEntryMatches); if(filtered.length===0){ root.innerHTML='<div class="card emptyState">Keine passenden Spiele gefunden.</div>'; return; } root.innerHTML=filtered.map(entry=>`<div class="historyCard" data-entry-id="${entry.id}"><div class="historySummary" onclick="toggleHistoryEntry(${entry.id})"><div class="historyCheckboxWrap historyCheckboxStack" onclick="event.stopPropagation();"><input class="historyCheckbox" type="checkbox" onclick="event.stopPropagation(); toggleHistorySelected(${entry.id}, this.checked)" ${historySelectedIds.includes(entry.id)?"checked":""} />
+ populateHistoryFilterOptions(); document.querySelectorAll('.historyFilters select,.historyFilters input[type=date]').forEach(f=>f.classList.toggle('filterAktiv',!!f.value)); const root=document.getElementById('historyList'); const filtered = state.savedHistories.filter(historyEntryMatches); if(filtered.length===0){ root.innerHTML='<div class="card emptyState">Keine passenden Spiele gefunden.</div>'; return; } root.innerHTML=filtered.map(entry=>`<div class="historyCard" data-entry-id="${entry.id}"><div class="historySummary" onclick="toggleHistoryEntry(${entry.id})"><div class="historyCheckboxWrap historyCheckboxStack" onclick="event.stopPropagation();"><input class="historyCheckbox" type="checkbox" onclick="event.stopPropagation(); toggleHistorySelected(${entry.id}, this.checked)" ${historySelectedIds.includes(entry.id)?"checked":""} />
 <button class="historyFavoriteBtn ${entry.favorite ? 'is-active' : ''}" type="button" aria-label="Favorit umschalten" title="Favorit umschalten" onclick="event.stopPropagation(); toggleHistoryFavorite(${entry.id})"><span class="historyFavoriteStar" aria-hidden="true">★</span></button></div><div class="historyMeta"><div class="historyTitle">${formatHistoryTitle(entry)}</div><div>${escapeHtml(entry.savedAt)}</div>${entry.board.info ? `<div class="historyInfo">Info: ${escapeHtml(entry.board.info)}</div>` : ""}${entry.board.score ? `<div class="historyInfo">Ergebnis: TEAM ${entry.board.score.own} : ${entry.board.score.opponent} Gegner · ${entry.board.score.result === "win" ? "Gewonnen" : entry.board.score.result === "loss" ? "Verloren" : "Gleichstand"}</div>` : ""}</div><div class="historyActions"><button class="historyToggle" type="button">${entry.expanded?'Weniger':'Details'}</button><button class="historyDelete" type="button" onclick="event.stopPropagation(); deleteSavedHistory(${entry.id})" onclick="deleteSelectedHistories()">löschen</button></div></div></div>${entry.expanded ? `<div class="historyDetails">${entry.board.players.map((player, playerIndex)=>Number(entry.board.schemaVersion)===2&&!String(player.name||'').trim()?'<div class="historyPlayer fuchs-empty-history-slot" aria-hidden="true" style="display:none!important"></div>':renderHistoryActivePlayerCard(entry, player, playerIndex)).join('')}${entry.board.bench&&entry.board.bench.length?`<div class="historyBenchTitle">Ausgewechselte Spieler</div>${entry.board.bench.map((player, benchIndex)=>renderHistoryReadonlyPlayerCard(player, entry.id, benchIndex)).join('')}`:''}</div>`:''}</div>`).join(''); }
 
 
@@ -7371,10 +7378,15 @@ function forceCloseSwapModal(){
   selectedSwapInName = "";
   selectedSwapOutName = "";
 }
+// Position aus dem Spielerpool: eine ausgeschrieben, mehrere als „L · M“, keine als Strich.
+function swapRoles(name){
+  const roles = state.lineup.players.find(p => playerNick(p) === name)?.roles || [];
+  return roles.length > 1 ? roles.map(r => r[0]).join(' · ') : roles[0] || '–';
+}
 // Schritt 1: Wer geht raus? Schritt 2: Wer kommt für ihn rein?
 function renderSwap(){
   const board = currentBoard(), body = document.getElementById('swapBody'), second = !!selectedSwapOutName;
-  const options = (names,cls) => `<div class="swapList ${cls}">${names.map(n => `<button class="swapOption${n===selectedSwapInName?' selected':''}" type="button" aria-pressed="${n===selectedSwapInName}" data-name="${escapeHtml(n)}">${escapeHtml(n)}</button>`).join('')}</div>`;
+  const options = (names,cls) => `<div class="swapList ${cls}">${names.map(n => `<button class="swapOption${n===selectedSwapInName?' selected':''}" type="button" aria-pressed="${n===selectedSwapInName}" data-name="${escapeHtml(n)}">${escapeHtml(n)}<small>${swapRoles(n)}</small></button>`).join('')}</div>`;
   document.getElementById('swapTitle').textContent = second ? `Wer kommt für ${selectedSwapOutName} rein?` : 'Wer geht raus?';
   const help = document.getElementById('swapHelpText'), fazit = document.getElementById('swapFazit'), ok = document.getElementById('swapOkBtn');
   document.getElementById('swapBackBtn').textContent = second ? 'Zurück' : 'Abbrechen';
@@ -10200,6 +10212,17 @@ function clearAllData(){
   border-color:#22c55e;
   color:#166534;
 }
+#historyPlayerShareOverlay [hidden]{display:none!important}
+#historyPlayerShareOverlay .historyPlayerShareAll{
+  width:100%;min-height:44px;margin-bottom:10px;border:1px dashed #1d4ed8;border-radius:12px;
+  background:#fff;color:#1d4ed8;font:inherit;font-size:15px;font-weight:700;cursor:pointer;
+}
+#historyPlayerShareOverlay .historyPlayerShareNote{
+  display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:12px;padding:6px 12px;
+  border-radius:12px;background:#fff7d6;color:#0f172a;font-size:15px;cursor:pointer;
+}
+#historyPlayerShareOverlay .historyPlayerShareNote input{width:22px;height:22px;flex:none;accent-color:#16a34a}
+#historyPlayerShareOverlay .historyPlayerShareOk:disabled{opacity:.45;cursor:default}
 #historyPlayerShareOverlay .historyPlayerShareActions{
   display:flex;
   justify-content:flex-end;
@@ -10278,12 +10301,14 @@ function clearAllData(){
     overlay.id = 'historyPlayerShareOverlay';
     overlay.innerHTML = [
       '<div class="historyPlayerShareCard" role="dialog" aria-modal="true" aria-labelledby="historyPlayerShareTitle">',
-      '  <div class="historyPlayerShareTitle" id="historyPlayerShareTitle">Mit welchem Spieler möchtest du das Spiel teilen?</div>',
-      '  <div class="historyPlayerShareText">Bitte wähle genau einen Spieler aus diesem Spiel aus.</div>',
+      '  <div class="historyPlayerShareTitle" id="historyPlayerShareTitle">Welche Spieler möchtest du teilen?</div>',
+      '  <div class="historyPlayerShareText">Für jeden gewählten Spieler entsteht eine eigene Karte.</div>',
+      '  <button type="button" class="historyPlayerShareAll"></button>',
       '  <div class="historyPlayerShareGrid" id="historyPlayerShareGrid"></div>',
+      '  <label class="historyPlayerShareNote"><input type="checkbox"><span>Notizen mit auf die Karten</span></label>',
       '  <div class="historyPlayerShareActions">',
       '    <button type="button" class="historyPlayerShareCancel">Abbrechen</button>',
-      '    <button type="button" class="historyPlayerShareOk">OK</button>',
+      '    <button type="button" class="historyPlayerShareOk">Karte teilen</button>',
       '  </div>',
       '</div>'
     ].join('');
@@ -10292,13 +10317,37 @@ function clearAllData(){
     overlay.querySelector('.historyPlayerShareCancel').addEventListener('click', closeHistoryPlayerShareModal);
     overlay.querySelector('.historyPlayerShareOk').addEventListener('click', function(){
       const entryId = Number(overlay.dataset.entryId || 0);
-      const playerName = String(overlay.dataset.selectedPlayer || '').trim();
-      if(!entryId || !playerName){ showToast('Bitte einen Spieler auswählen.'); return; }
+      const names = selectedShareNames(overlay), note = overlay.querySelector('.historyPlayerShareNote input').checked;
+      if(!entryId || !names.length){ showToast('Bitte mindestens einen Spieler auswählen.'); return; }
       closeHistoryPlayerShareModal();
-      exportHistoryShareCard(entryId, {playerName: playerName});
+      const files = names.map(playerName => historyShareCard(entryId, {playerName, note})).filter(Boolean);
+      if(files.length) shareImages(files);
+    });
+    overlay.querySelector('.historyPlayerShareAll').addEventListener('click', function(){
+      const options = Array.from(overlay.querySelectorAll('.historyPlayerShareOption'));
+      const on = !options.every(b => b.classList.contains('selected'));
+      options.forEach(b => b.classList.toggle('selected', on));
+      syncShareModal(overlay);
     });
     document.body.appendChild(overlay);
     return overlay;
+  }
+
+  function selectedShareNames(overlay){
+    return Array.from(overlay.querySelectorAll('.historyPlayerShareOption.selected')).map(b => b.dataset.playerName);
+  }
+  // Knöpfe, Anzahl und der Haken für Notizen richten sich nach der Auswahl.
+  function syncShareModal(overlay){
+    const entry = state.savedHistories.find(e => e.id === Number(overlay.dataset.entryId));
+    const names = selectedShareNames(overlay), options = Array.from(overlay.querySelectorAll('.historyPlayerShareOption'));
+    options.forEach(b => b.setAttribute('aria-pressed', b.classList.contains('selected')));
+    const all = overlay.querySelector('.historyPlayerShareAll'), ok = overlay.querySelector('.historyPlayerShareOk'), note = overlay.querySelector('.historyPlayerShareNote');
+    all.hidden = options.length < 2;
+    all.textContent = names.length === options.length ? 'Alle abwählen' : 'Alle auswählen';
+    ok.disabled = !names.length;
+    ok.textContent = names.length > 1 ? names.length + ' Karten teilen' : 'Karte teilen';
+    note.hidden = !names.some(name => String(getHistoryPlayerRecord(entry, name).note || '').trim());
+    if(note.hidden) note.querySelector('input').checked = false;
   }
 
   function closeHistoryPlayerShareModal(){
@@ -10306,7 +10355,6 @@ function clearAllData(){
     if(!overlay) return;
     overlay.classList.remove('show');
     overlay.dataset.entryId = '';
-    overlay.dataset.selectedPlayer = '';
   }
 
   function openHistoryPlayerShareModal(entryId){
@@ -10317,17 +10365,17 @@ function clearAllData(){
     const overlay = ensureHistoryPlayerShareModal();
     const grid = overlay.querySelector('#historyPlayerShareGrid');
     overlay.dataset.entryId = String(entryId);
-    overlay.dataset.selectedPlayer = '';
+    overlay.querySelector('.historyPlayerShareNote input').checked = false;
     grid.innerHTML = names.map(function(name){
       return '<button type="button" class="historyPlayerShareOption" data-player-name="' + escapeHtml(name) + '">' + escapeHtml(name) + '</button>';
     }).join('');
     Array.from(grid.querySelectorAll('.historyPlayerShareOption')).forEach(function(btn){
       btn.addEventListener('click', function(){
-        Array.from(grid.querySelectorAll('.historyPlayerShareOption')).forEach(function(other){ other.classList.remove('selected'); });
-        btn.classList.add('selected');
-        overlay.dataset.selectedPlayer = btn.getAttribute('data-player-name') || '';
+        btn.classList.toggle('selected');
+        syncShareModal(overlay);
       });
     });
+    syncShareModal(overlay);
     overlay.classList.add('show');
   }
 
@@ -10406,7 +10454,8 @@ function clearAllData(){
     return aliases[key] || key;
   }
 
-  function exportHistoryShareCard(entryId, options){
+  // Baut die Karte eines Spielers und gibt sie als Bilddatei zurück. Notiz nur mit options.note.
+  function historyShareCard(entryId, options){
     const entry = state.savedHistories.find(e => e.id === entryId);
     const playerName = String(options && options.playerName || '').trim();
     if(!entry || !playerName){ showToast('Teilen konnte nicht erstellt werden.'); return; }
@@ -10568,12 +10617,12 @@ function clearAllData(){
       ctx.textAlign = 'left';
     }
 
-    const noteLines = player.note ? wrapLines(player.note, 1300) : [];
+    const noteLines = player.note && options.note ? wrapLines(player.note, 1300) : [];
     const infoLines = board.info ? wrapLines(board.info, 1300) : [];
     const historyRows = Math.max(1, Math.ceil(Math.max(normalizedHistory.length, 1) / 12));
-    const baseHeight = 1500;
-    const infoExtra = infoLines.length ? 54 + infoLines.length * 34 : 0;
-    const noteExtra = noteLines.length ? 54 + noteLines.length * 34 : 0;
+    const baseHeight = 1426;
+    const infoExtra = infoLines.length ? 84 + infoLines.length * 34 : 0;
+    const noteExtra = noteLines.length ? 84 + noteLines.length * 34 : 0;
     const historyExtra = Math.max(0, historyRows - 1) * 118;
     const height = baseHeight + infoExtra + noteExtra + historyExtra;
     canvas.height = height;
@@ -10588,7 +10637,7 @@ function clearAllData(){
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
     ctx.font = '700 46px Arial';
-    ctx.fillText('FUCHS Boule-App – Spielerbericht', width/2, 82);
+    ctx.fillText('Boule-Spielanalyse', width/2, 82);
     ctx.textAlign = 'left';
 
     drawRoundedCard(34, 140, 1432, 224, 28, '#ffffff', '#dbe4f0');
@@ -10730,21 +10779,15 @@ function clearAllData(){
       currentY += h + 20;
     }
 
-    ctx.fillStyle = '#64748b';
-    ctx.font = '500 20px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('Erstellt mit der FUCHS Boule-App', width/2, height - 20);
-    ctx.textAlign = 'left';
-
     const safePlayer = playerName.replace(/[^a-z0-9äöüß_-]+/gi, '_');
-    shareCanvas(canvas, 'FUCHS_Boule-App_Teilen_' + safePlayer + '.png');
+    return canvasFile(canvas, 'Boule-Spielanalyse_' + safePlayer + '.png');
   }
 
 
   window.shareSavedHistory = openHistoryPlayerShareModal;
   window.openHistoryPlayerShareModal = openHistoryPlayerShareModal;
   window.closeHistoryPlayerShareModal = closeHistoryPlayerShareModal;
-  window.exportHistoryShareCard = exportHistoryShareCard;
+  window.historyShareCard = historyShareCard;
 
   const renderHistoryBeforeSharing = window.renderHistory;
   window.renderHistory = function(){
@@ -11039,6 +11082,7 @@ function clearAllData(){
       buttonText.textContent = selected.length
         ? (selected.length === 1 ? selected[0] : selected.length + ' Spieler')
         : 'Alle Spieler';
+      buttonText.parentElement.classList.toggle('filterAktiv', selected.length > 0);
     }
   }
 
@@ -12243,6 +12287,8 @@ function clearAllData(){
 }
 </style>
 <style id="v140-style">
+/* Gesetzte Filter in der Historie sind hellgrün. */
+#historyView .historyFilters .filterField .filterAktiv{background-color:#dcfce7!important;border-color:#16a34a!important;color:#14532d!important}
 /* Größere Schrift in Eingabefeldern: Sonst zoomt das iPhone beim Antippen hinein. Drei Plätze nebeneinander bleiben kleiner, damit Namen passen. */
 #setupView .setupHistoryLike .smallInput,#setupView .setupHistoryLike .smallSelect,#historyView .historyFilters .smallInput,#historyView .historyFilters .smallSelect{font-size:16px!important}
 #setupView .fuchs-setup-position select{font-size:16px!important}

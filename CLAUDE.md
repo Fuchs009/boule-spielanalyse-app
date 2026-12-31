@@ -1,4 +1,21 @@
 # Boule-App-Spielanalyse – Arbeitsanweisung
+## Einstieg für einen neuen Chat, auch nach langer Zeit
+1. 📥 Zweig `main` holen. Welche Version gilt, steht oben in `neuigkeiten.js`, dort auch alle früheren Änderungen.
+2. 📖 Diese Datei ganz lesen: erst die Regeln, unten der „Ablauf bei jeder Änderung“.
+3. 📄 Offene Punkte stehen in der privaten Startdatei des Eigentümers (`Boule_Spielanalyse_Startdatei_PRIVAT.txt`), er lädt sie im Chat hoch.
+4. ▶️ Vor der ersten Änderung einmal `tools/testlauf.js` laufen lassen (vor dem Erhöhen der Version meldet nur der Teil „Update“ einen gleichen Stand). Schlägt sonst etwas fehl, hat sich die Umgebung geändert, nicht die App.
+
+| Datei | Aufgabe |
+|---|---|
+| `index.html` | Grund-App: Setup, Live-Spiel, Historie, Auswechseln, Teilen, Daten speichern |
+| `aufstellung.js` | Rubrik „Aufstellung“, Spielerpool, Aufstellung als Bild |
+| `zentrale.js` | Kopfzeile, Info-Seiten, Impressum, Datenschutz, Fuchs-Zentrale |
+| `extras.js` | Spielerstatistik, Backup-Erinnerung |
+| `pwa.js`, `sw.js` | Installation, Update, Offline, „Zurück“-Taste, Teilen auf dem iPhone |
+| `neuigkeiten.js` | Änderungen je Version |
+| `tools/testlauf.js`, `tools/testdatei.py` | Prüflauf, signierte Testdatei |
+
+## Regeln und Entscheidungen
 - Eigentümer hat keine Programmierkenntnisse: Deutsch, einfache Worte, ein Schritt nach dem anderen.
 - Statische PWA, GitHub Pages aus Zweig `main`, Ordner `/`. `index.html` ist die ursprüngliche HTML-App, `pwa.js` die Installations-/Update-/Übernahme-Schicht, `sw.js` der Offline-Speicher.
 - Aussehen und Funktionen beibehalten, nur gewünschte Änderungen umsetzen.
@@ -36,6 +53,13 @@
 - Wünsche erst als Merkliste sammeln und bei jedem neuen Punkt die ganze Liste zeigen. Umsetzen erst, wenn der Eigentümer es sagt.
 - Vom Eigentümer entschieden (Version 1.4.2, 31.12.2026): Im Setup keine Erklärtexte. Nur der Satz zum gesperrten Modus bleibt (`setupModeHint`, sonst ausgeblendet). Fertige Spiele in der Aufstellung: rechts neben Team A und Team B der Stift, darunter der Mülleimer, immer mit Rückfrage (`aFertigKnopf`, `data-entf`).
 - Schriftgrößen vom Eigentümer gewünscht, nicht wieder verkleinern: Zeile „9 frei, 5 L, 4 M, 4 S“ 15px, Positionen unter den freien Spielern 12.5px (nur bei langen Angaben kleiner, damit es eine Zeile bleibt), „Spiel 1“ 17.5px, „Triplette“ 15.5px, Anzeigename im Spielerpool 18px.
+- Vom Eigentümer entschieden (Version 1.6.0, 31.12.2026):
+  - „Live-Spiel“ in der Kopfzeile (`zumLive` in `zentrale.js`): Ist das gewählte Spiel nicht fertig vorbereitet, geht es zum zuletzt gezeigten laufenden Spiel, sonst zum ersten laufenden. Eingaben im Setup bleiben. Der grüne Knopf „Spiel eröffnen“ prüft weiter streng.
+  - Auswechseln: unter jedem Namen die Position aus dem Spielerpool (`swapRoles`). Kein Feld für neue Namen, „Weitere Spieler zeigen“ reicht.
+  - Historie: gesetzte Filter nur hellgrün (`filterAktiv`), keine zusätzliche Zeile und kein Knopf „Filter aufheben“.
+  - Teilen (`openHistoryPlayerShareModal`, `historyShareCard`, `shareImages`): einer, mehrere oder alle, je Spieler ein eigenes Bild. Haken „Notizen mit auf die Karten“ ist bei jedem Öffnen aus und nur da, wenn es Notizen gibt: Die Notiz darf nie ungefragt mitgehen.
+  - Beide Karten tragen oben „Boule-Spielanalyse“, ohne „FUCHS“ und ohne Fußzeile.
+  - Info-Seiten: möglichst Grafiken und Symbole statt Text. `punkte` nimmt als vierten Wert ein Schaubild, `bild` ein Symbol vor `|` im Titel. Wege ab vier Schritten stehen auf dem Handy untereinander.
 
 - Update-Fenster (`pwa.js`, Wunsch des Eigentümers, seit 1.5.0): groß, mit Fuchs, „bisher ➜ neu“ und aufklappbar „Was ist neu / anders?“. Vor dem Update liest die alte Version `neuigkeiten.js` aus dem Speicher der schon geladenen neuen Version, deshalb steht dort nach dem Gleichheitszeichen reines JSON: Aufbau nie ändern. Gezeigt werden alle Versionen zwischen der alten und der neuen. Es wartet, solange das Live-Spiel oder ein anderes Fenster offen ist, „Später“ gilt bis zum nächsten Start. Kam jemand ohne dieses Fenster auf die neue Version, erscheint danach einmal „Update fertig!“ (`sw.js` merkt sich dafür die alte Version unter `vorher`, gesehen steht in `fuchs_boule_spielanalyse_neu_v1`).
 - `neuigkeiten.js` ist die einzige Quelle für Update-Fenster, „Was ist neu?“ in den Einstellungen und Fuchs-Zentrale. Alte Versionen stehen lassen.
