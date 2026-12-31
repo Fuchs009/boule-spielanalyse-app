@@ -404,17 +404,20 @@
   /* ---------- Verschicken ---------- */
   // Verschickt wird, was die Knöpfe oben gerade zeigen.
   function shareLineup(){
-    const all=L().matches.filter(m=>m.completed),done=all.filter(shown),rounds=[...new Set(done.map(m=>m.round))].sort((a,b)=>a-b);
+    // Fertige Spiele, deren Spieler inzwischen alle „nicht da“ sind, haben nichts zum Zeigen.
+    const all=L().matches.filter(m=>m.completed&&m.teams.flat().some(x=>x!==null)),done=all.filter(shown),rounds=[...new Set(done.map(m=>m.round))].sort((a,b)=>a-b);
     if(!done.length){showToast(all.length?'In dieser Auswahl ist noch kein Spiel fertig.':'Noch keine fertige Aufstellung. Tippe zuerst auf „Spiel fertig“.');return}
     if(rounds.length===1)return send(done);
     const o=dialog('Aufstellung verschicken',`<label class="aZiel">Welche Begegnung?<select><option value="">Ganzer Spieltag</option>${rounds.map(n=>`<option value="${n}"${n===L().round?' selected':''}>${n}. Begegnung</option>`).join('')}</select></label>`,[['Verschicken',close=>{
       const n=+o.querySelector('select').value;close();send(done.filter(m=>!n||m.round===n));
     },true],['Abbrechen',close=>close()]]);
   }
-  /* Verschickt wird ein Bild im Aussehen der App. Kurze Spieltage passen auf ein Bild, sonst gibt es eines je Begegnung. */
+  /* Verschickt wird ein Bild im Aussehen der App. Kurze Spieltage passen auf ein Bild, sonst gibt es eines je Begegnung.
+     Bei mehreren Bildern steht die Überschrift nur auf dem ersten und die Erklärung zu L, M und S nur auf dem letzten. */
   const plural=(n,one,many)=>n===1?'1 '+one:n+' '+many;
-  function lineupImage(list,day,total){
-    const W=400,clubs=new Set(list.map(m=>m.club)),rounds=[...new Set(list.map(m=>m.round))].sort((a,b)=>a-b);
+  function lineupImage(list,all,first=true,last=true){
+    const day=new Set(all.map(m=>m.round)).size,total=all.length;
+    const W=400,clubs=new Set(all.map(m=>m.club)),rounds=[...new Set(list.map(m=>m.round))].sort((a,b)=>a-b);
     const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
     const COL={L:['#bbf7d0','#166534'],M:['#fde68a','#854d0e'],S:['#fecaca','#991b1b'],'•':['#e2e8f0','#334155']};
     const font=(size,bold=true)=>{c.font=`${bold?700:400} ${size}px Roboto,"Segoe UI",system-ui,Arial,sans-serif`};
@@ -428,11 +431,13 @@
     const dot=(l,x,y)=>{c.beginPath();c.arc(x,y,10,0,7);c.fillStyle=COL[l][0];c.fill();put(l,x,y+.5,11,COL[l][1],{align:'center'})};
     const slot=n=>(SLOTS[n]).map(s=>LETTER[s]||'•');
     const paint=H=>{
-      c.textBaseline='middle';c.fillStyle='#eef4ff';c.fillRect(0,0,W,H);c.fillStyle='#2563eb';c.fillRect(0,0,W,66);
-      const only=clubs.size===1?[...clubs][0]:0;
-      put('Spielaufstellung'+(only?' '+clubName(only):''),16,25,21,'#fff',{max:W-32});
-      put((day>1?plural(day,'Begegnung','Begegnungen')+' · ':'')+plural(total,'Spiel','Spiele'),16,49,14,'#fff',{bold:false});
-      let y=76;
+      c.textBaseline='middle';c.fillStyle='#eef4ff';c.fillRect(0,0,W,H);
+      let y=10;
+      if(first){
+        const only=clubs.size===1?[...clubs][0]:0;c.fillStyle='#2563eb';c.fillRect(0,0,W,66);
+        put('Spielaufstellung'+(only?' '+clubName(only):''),16,25,21,'#fff',{max:W-32});
+        put((day>1?plural(day,'Begegnung','Begegnungen')+' · ':'')+plural(total,'Spiel','Spiele'),16,49,14,'#fff',{bold:false});y=76;
+      }
       rounds.forEach(n=>{
         const games=list.filter(m=>m.round===n);
         if(L().rounds>1){box(10,y,W-20,32,8,'#1e3a8a');put(n+'. Begegnung',20,y+16.5,16,'#fff');put(plural(games.length,'Spiel','Spiele'),W-20,y+16.5,13,'#fff',{bold:false,align:'right'});y+=40}
@@ -457,7 +462,7 @@
         });
         y+=4;
       });
-      if(list.some(m=>m.teams.some(x=>x.length>1))){let x=20;['Leger','Milieu','Schießer'].forEach(s=>{dot(LETTER[s],x+4,y+10);x+=20+put(s,x+19,y+10.5,13,'#334155',{bold:false})+16});y+=30}
+      if(last&&all.some(m=>m.teams.some(x=>x.length>1))){let x=20;['Leger','Milieu','Schießer'].forEach(s=>{dot(LETTER[s],x+4,y+10);x+=20+put(s,x+19,y+10.5,13,'#334155',{bold:false})+16});y+=30}
       return y;
     };
     const H=paint(10),scale=Math.min(3,Math.sqrt(15e6/(W*H)));
@@ -469,7 +474,7 @@
   }
   function send(list){
     const rounds=[...new Set(list.map(m=>m.round))].sort((a,b)=>a-b);
-    const files=list.length>4&&rounds.length>1?rounds.map(n=>lineupImage(list.filter(m=>m.round===n),rounds.length,list.length)):[lineupImage(list,rounds.length,list.length)];
+    const files=list.length>4&&rounds.length>1?rounds.map((n,i)=>lineupImage(list.filter(m=>m.round===n),list,!i,i===rounds.length-1)):[lineupImage(list,list)];
     const load=()=>{files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)});showToast(files.length===1?'Bild gespeichert. Du findest es bei den Downloads.':files.length+' Bilder gespeichert. Du findest sie bei den Downloads.')};
     if(navigator.canShare?.({files}))navigator.share({files}).catch(e=>{if(e.name!=='AbortError')load()});
     else load();
