@@ -7,7 +7,7 @@ from pathlib import Path
 R=Path(__file__).resolve().parent.parent
 def build():
     s=(R/'index.html').read_text(encoding='utf-8')
-    for f in('pwa.js','extras.js','aufstellung.js','zentrale.js'):
+    for f in('neuigkeiten.js','pwa.js','extras.js','aufstellung.js','zentrale.js'):
         code=(R/f).read_text(encoding='utf-8'); tag=f'<script src="./{f}"></script>'
         assert s.count(tag)==1 and '</script' not in code
         s=s.replace(tag,'<script>\n'+code+'\n</script>')

@@ -3,10 +3,10 @@
 - Statische PWA, GitHub Pages aus Zweig `main`, Ordner `/`. `index.html` ist die ursprüngliche HTML-App, `pwa.js` die Installations-/Update-/Übernahme-Schicht, `sw.js` der Offline-Speicher.
 - Aussehen und Funktionen beibehalten, nur gewünschte Änderungen umsetzen.
 - localStorage-Schlüssel `fuchs_boule_app_v1` und Backup-Format (version 1) nie ohne Migration ändern: Andere Personen haben Daten darin.
-- Bei jedem Update die Version in `pwa.js` UND `sw.js` erhöhen, sonst kommt es auf den Geräten nicht an.
+- Bei jedem Update die Version in `pwa.js` UND `sw.js` erhöhen und oben in `neuigkeiten.js` einen Eintrag mit derselben Version anlegen, sonst kommt es auf den Geräten nicht an.
 - Nach der Weitergabe an andere die Web-Adresse nicht mehr ändern: Eine neue Adresse hat einen leeren Speicher.
 - Falls das Repository öffentlich ist: nie Backups oder echte Spielernamen einchecken.
-- `zentrale.js`: Fuchs oben links (Tippfolge 3–2–1), PIN, Fuchs-Zentrale, Test-Zentrale und Info-Seiten. `STAND` und `NEU` bei jedem Update anpassen, Info-Texte aktuell halten.
+- `zentrale.js`: Fuchs oben links (Tippfolge 3–2–1), PIN, Fuchs-Zentrale, Test-Zentrale und Info-Seiten. Info-Texte aktuell halten. Stand und Neuigkeiten kommen aus `neuigkeiten.js`.
 - PIN und Signierschlüssel sind dieselben wie bei der Boule Arena. Hier stehen nur PIN-Prüfsumme und öffentlicher Schlüssel. PIN, privaten Schlüssel und `.bau`-Dateien nie einchecken und nicht als Text im Chat erfragen.
 - Für Testdateien (`.bau`) den Eigentümer bitten, seine private Datei `Boule_Spielanalyse_Startdatei_PRIVAT.txt` hochzuladen (die der Boule Arena geht auch): Darin steht der Signierschlüssel, er gilt für beide Apps. Schlüssel nur vorübergehend im Scratchpad ablegen, danach löschen.
 - Testdatei: Änderungen einbauen, Version NICHT erhöhen (sie muss zur installierten Version passen), dann `tools/testdatei.py`. Veröffentlichen erst nach ausdrücklichem Go des Eigentümers.
@@ -37,13 +37,16 @@
 - Vom Eigentümer entschieden (Version 1.4.2, 31.12.2026): Im Setup keine Erklärtexte. Nur der Satz zum gesperrten Modus bleibt (`setupModeHint`, sonst ausgeblendet). Fertige Spiele in der Aufstellung: rechts neben Team A und Team B der Stift, darunter der Mülleimer, immer mit Rückfrage (`aFertigKnopf`, `data-entf`).
 - Schriftgrößen vom Eigentümer gewünscht, nicht wieder verkleinern: Zeile „9 frei, 5 L, 4 M, 4 S“ 15px, Positionen unter den freien Spielern 12.5px (nur bei langen Angaben kleiner, damit es eine Zeile bleibt), „Spiel 1“ 17.5px, „Triplette“ 15.5px, Anzeigename im Spielerpool 18px.
 
+- Update-Fenster (`pwa.js`, Wunsch des Eigentümers, seit 1.5.0): groß, mit Fuchs, „bisher ➜ neu“ und aufklappbar „Was ist neu / anders?“. Vor dem Update liest die alte Version `neuigkeiten.js` aus dem Speicher der schon geladenen neuen Version, deshalb steht dort nach dem Gleichheitszeichen reines JSON: Aufbau nie ändern. Gezeigt werden alle Versionen zwischen der alten und der neuen. Es wartet, solange das Live-Spiel oder ein anderes Fenster offen ist, „Später“ gilt bis zum nächsten Start. Kam jemand ohne dieses Fenster auf die neue Version, erscheint danach einmal „Update fertig!“ (`sw.js` merkt sich dafür die alte Version unter `vorher`, gesehen steht in `fuchs_boule_spielanalyse_neu_v1`).
+- `neuigkeiten.js` ist die einzige Quelle für Update-Fenster, „Was ist neu?“ in den Einstellungen und Fuchs-Zentrale. Alte Versionen stehen lassen.
+
 ## Ablauf bei jeder Änderung
-1. Hier und in `zentrale.js` (`STAND`, `NEU`) nachsehen, was gilt. Maßgeblich ist immer der Zweig `main`, nicht alte HTML-Dateien oder frühere Chats.
+1. Hier und in `neuigkeiten.js` nachsehen, was gilt. Maßgeblich ist immer der Zweig `main`, nicht alte HTML-Dateien oder frühere Chats.
 2. Wünsche in die Merkliste, bei jedem neuen Punkt die ganze Liste zeigen. Unklares kurz nachfragen. Umsetzen erst auf Ansage.
-3. Einbauen. Betroffene Info-Texte und `NEU` anpassen. Beim Entfernen von Elementen nach CSS mit `:first-child` suchen, sonst trifft es das nächste Element.
-4. Im Browser prüfen: Ordner mit `python3 -m http.server` öffnen, Playwright mit 320, 360 und 412 Pixel Breite, `serviceWorkers:'block'`, nur erfundene Namen. Zuerst liegt etwa 4 Sekunden der Startbildschirm und danach ein Willkommensfenster (`.pwaOverlay`) davor. Testdaten über `state.lineup=sanitizeLineup({...})`. Achten auf: nichts abgeschnitten, kein seitliches Scrollen, keine Fehlermeldungen, Rückfragen auch mit „Abbrechen“. Bilder ansehen und dem Eigentümer zeigen.
+3. Einbauen. Betroffene Info-Texte anpassen und jede Änderung in `neuigkeiten.js` eintragen, in einfachen Worten und mit Symbol. Beim Entfernen von Elementen nach CSS mit `:first-child` suchen, sonst trifft es das nächste Element.
+4. Prüfen: `NODE_PATH=$(npm root -g) node tools/testlauf.js <Ordner für Bilder> origin/main` (etwa eine halbe Minute, alles muss bestanden sein). Er prüft Aufstellung, Setup, Live-Spiel, Historie, Backup, alle Info-Seiten, Fuchs-Zentrale, Offline-Start und das Update vom veröffentlichten Stand. Dafür muss die Version schon erhöht sein. Für neue Funktionen dort Prüfungen ergänzen. Für eigene Versuche: Playwright mit 320, 360 und 390 Pixel Breite, `serviceWorkers:'block'`, nur erfundene Namen. Zuerst liegt etwa 4 Sekunden der Startbildschirm und danach ein Willkommensfenster (`.pwaOverlay`) davor. Testdaten über `state.lineup=sanitizeLineup({...})`. Achten auf: nichts abgeschnitten, kein seitliches Scrollen, keine Fehlermeldungen, Rückfragen auch mit „Abbrechen“. Bilder ansehen und dem Eigentümer zeigen.
 5. Auf Wunsch Testdatei bauen (siehe oben). Sonst auf das ausdrückliche Go warten.
-6. Nach dem Go: Version in `pwa.js` und `sw.js` erhöhen, `STAND` anpassen, nach `main` hochladen. GitHub Pages braucht meist ein bis zwei Minuten.
+6. Nach dem Go: Version in `pwa.js` und `sw.js` erhöhen, in `neuigkeiten.js` oben Version, Datum und Punkte eintragen, Testlauf, nach `main` hochladen. GitHub Pages braucht meist ein bis zwei Minuten.
 7. Prüfen, dass unter https://spielanalyse.fuchs-boule.de dieselben Dateien liegen wie im Repository. Erst dann „online“ melden.
-8. Dem Eigentümer erklären, wie das Update aufs Handy kommt: App mit Internet öffnen und bestätigen, sonst Zahnrad, „App und Updates“.
+8. Dem Eigentümer erklären, wie das Update aufs Handy kommt: App mit Internet öffnen, im Fuchs-Fenster „Jetzt aktualisieren“ tippen, sonst Zahnrad, „App und Updates“.
 9. Neue Entscheidungen hier eintragen, Startdatei aktualisieren und schicken. Dafür seine bisherige Startdatei hochladen lassen, der Schlüsselteil bleibt unverändert.
