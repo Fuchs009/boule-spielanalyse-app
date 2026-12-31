@@ -155,6 +155,14 @@ const SPIELER=['Anna','Bodo','Cleo','Dora','Emil','Frida','Gerd','Hanne'].map((n
       ok('Weiterleiten '+w,wege.length===2&&/^https:\/\/wa\.me\//.test(wege[0])&&/^mailto:\?/.test(wege[1])&&wege.every(x=>x.includes('https://spielanalyse.fuchs-boule.de/')&&!/Anna|Bodo/.test(x))&&await quer(p)<=0,wege);await p.locator('.pwaCard button',{hasText:'Schließen'}).click();
       await ende('Infos '+w,p);
     }])),
+    async Installieren(){
+      // Wer den weitergeleiteten Link öffnet: Der Knopf muss auch kommen, wenn der Browser sich erst nach der Anleitung meldet.
+      const p=await seite({breite:360,leer:true,ua:'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36'});
+      await p.locator('.pwaCard',{hasText:'Auf Android installieren'}).waitFor();
+      await p.evaluate(()=>{const e=new Event('beforeinstallprompt');e.prompt=()=>{window.gefragt=true};e.userChoice=Promise.resolve({});dispatchEvent(e)});
+      ok('Knopf ersetzt die Anleitung',await p.locator('.pwaCard').count()===1&&await p.locator('button',{hasText:'Jetzt installieren'}).isVisible());await bild(p,'installieren');
+      await p.locator('button',{hasText:'Jetzt installieren'}).click();ok('Browser fragt nach der Installation',await p.evaluate(()=>window.gefragt===true));await ende('Installieren',p);
+    },
     async Zentrale(){
       const p=await seite({breite:360});
       await p.evaluate(async()=>{const hex=b=>[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join(''),salt='00112233445566778899aabbccddeeff';const k=await crypto.subtle.importKey('raw',new TextEncoder().encode('987654321'),'PBKDF2',false,['deriveBits']);

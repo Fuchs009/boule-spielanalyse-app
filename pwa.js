@@ -2,7 +2,7 @@
 /* PWA-Schicht: Installation, Updates, Datenübernahme, Sichern/Teilen auf iPhone/iPad.
    Die eigentliche App steht unverändert in index.html. */
 (function(){
-  const APP_VERSION='1.7.1';
+  const APP_VERSION='1.7.2';
   const START_KEY='fuchs_boule_spielanalyse_start_v1';
   const ua=navigator.userAgent;
   const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -97,7 +97,9 @@
   if(isIOS)document.querySelector('meta[name=viewport]').content+=', maximum-scale=1';
 
   /* ---------- Installation ---------- */
-  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
+  let anleitung=null; // offene Anleitung ohne Knopf
+  // Meldet sich der Browser erst später bereit, wird aus der Anleitung das Fenster mit „Jetzt installieren“.
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;if(anleitung?.isConnected){anleitung.remove();showInstall()}});
   window.addEventListener('appinstalled',()=>{installEvent=null;showToast('App wurde installiert.')});
   function showInstall(){
     if(isInstalled()){showToast('Die App ist bereits installiert.');return}
@@ -108,9 +110,9 @@
     }
     if(isIOS) return dialog('Auf iPhone oder iPad installieren',
       '<ol><li>Diese Seite in <b>Safari</b> öffnen.</li><li>Auf <b>Teilen</b> tippen (Quadrat mit Pfeil nach oben).</li><li><b>„Zum Home-Bildschirm“</b> wählen, falls angezeigt <b>„Als Web-App öffnen“</b> einschalten und hinzufügen.</li><li>Die App über das neue <b>Fuchs-Symbol</b> öffnen.</li></ol><p><b>Wichtig:</b> Erst in der installierten App Spieler eintragen oder ein Backup importieren. Safari und die installierte App haben getrennte Speicher.</p>',[later]);
-    if(isAndroid) return dialog('Auf Android installieren',
+    if(isAndroid) return anleitung=dialog('Auf Android installieren',
       '<ol><li>Diese Seite in <b>Chrome</b> öffnen.</li><li>Oben rechts auf die <b>drei Punkte</b> tippen.</li><li><b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b> wählen.</li></ol>',[later]);
-    return dialog('App installieren','<p>In Chrome oder Edge erscheint rechts in der Adresszeile ein Installationssymbol. Auf dem Mac geht es in Safari über „Ablage“ und „Zum Dock hinzufügen“.</p>',[later]);
+    return anleitung=dialog('App installieren','<p>In Chrome oder Edge erscheint rechts in der Adresszeile ein Installationssymbol. Auf dem Mac geht es in Safari über „Ablage“ und „Zum Dock hinzufügen“.</p>',[later]);
   }
 
   /* ---------- Datenübernahme beim ersten Start ---------- */
