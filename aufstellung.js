@@ -42,7 +42,7 @@
   .aI{color:#1d4ed8;font:700 20px Georgia,serif!important}.aI.voll{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
   .aAngaben{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:14px;color:#0f172a;margin-bottom:12px}.aAngaben span:nth-child(odd){color:#475569}.aStat h3:first-child{margin-top:0}
   .aInfo{display:block;width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font:16px/1.4 inherit;font-family:inherit;color:#0f172a;background:#fff;resize:vertical}
-  .aZeile{display:flex;align-items:center;gap:5px;border:1px solid #dbe4ef;border-radius:12px;padding:9px;margin-top:8px}.aZeile>div{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}.aZeile small{display:block;color:#334155;font-size:12.5px;line-height:1.4}
+  .aZeile{display:flex;align-items:center;gap:5px;border:1px solid #dbe4ef;border-radius:12px;padding:9px;margin-top:8px}.aZeile>div{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}.aPoolName{font-size:18px;line-height:1.25}.aZeile small{display:block;color:#334155;font-size:12.5px;line-height:1.4}
   .aZiel{display:block;border:1px solid #dbe4f0;border-radius:12px;padding:10px;margin-bottom:8px;background:#f8fafc;font-size:14px}.aZiel select{border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#0f172a;padding:8px;display:block;width:100%;margin-top:7px;font-size:16px}
   @media(min-width:650px){.aSpiele{grid-template-columns:1fr 1fr}.aWahl{grid-template-columns:repeat(6,minmax(0,1fr))}}
   /* Der Seitenkörper ist sonst selbst ein Scrollbereich, darin würde die Spielerliste nicht oben stehen bleiben. Kopfzeile scrollt wie auf den anderen Seiten mit. */
@@ -173,7 +173,7 @@
     }
     if(tab==='pool'){
       $('auf_anzahl').textContent=players.length+' / '+MAX_POOL;
-      $('auf_pool').innerHTML=seen.map(p=>{const full=(p.first+' '+p.last).trim(),n=playerNick(p);return `<div class="aZeile"><div><b>${esc(n)}</b> ${clubBadge(p)}${full!==n?`<small>${esc(full)}</small>`:''}<small>${p.roles.join(', ')||'Position offen'}</small></div><button class="aSymb aI${p.note?' voll':''}" data-info="${p.id}" type="button" aria-label="Info zu ${esc(n)}">i</button><button class="aSymb" data-bearb="${p.id}" type="button" aria-label="${esc(n)} bearbeiten">✏️</button><button class="aSymb aMuell" data-loesch="${p.id}" type="button" aria-label="${esc(n)} löschen">🗑️</button></div>`}).join('')||`<p class="aHint">${players.length?'In dieser Auswahl ist noch niemand. Tippe auf „Vereinsspieler“, dann bei einem Spieler auf den Stift und kreuze die Mannschaft an.':'Der Spielerpool ist noch leer.'}</p>`;
+      $('auf_pool').innerHTML=seen.map(p=>{const full=(p.first+' '+p.last).trim(),n=playerNick(p);return `<div class="aZeile"><div><b class="aPoolName">${esc(n)}</b> ${clubBadge(p)}${full!==n?`<small>${esc(full)}</small>`:''}<small>${p.roles.join(', ')||'Position offen'}</small></div><button class="aSymb aI${p.note?' voll':''}" data-info="${p.id}" type="button" aria-label="Info zu ${esc(n)}">i</button><button class="aSymb" data-bearb="${p.id}" type="button" aria-label="${esc(n)} bearbeiten">✏️</button><button class="aSymb aMuell" data-loesch="${p.id}" type="button" aria-label="${esc(n)} löschen">🗑️</button></div>`}).join('')||`<p class="aHint">${players.length?'In dieser Auswahl ist noch niemand. Tippe auf „Vereinsspieler“, dann bei einem Spieler auf den Stift und kreuze die Mannschaft an.':'Der Spielerpool ist noch leer.'}</p>`;
     }
   }
 

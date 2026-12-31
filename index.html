@@ -43,7 +43,6 @@
   select.locked{background:#f8fafc;color:#334155}
   .modeHint{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.25}
 
-  .setupHero{font-size:15px;color:var(--muted);line-height:1.4}
   .setupGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .setupPlayers{display:grid;gap:8px}
   .startGameBtn{border:none;border-radius:14px;padding:14px;background:var(--green);color:#fff;font-size:16px;font-weight:700;cursor:pointer;width:100%}
@@ -1587,7 +1586,6 @@ body {
 #setupView select,
 #setupView input,
 #setupView textarea{padding:8px 10px !important;}
-#setupView .setupHero{font-size:14.7px !important;line-height:1.35 !important;}
 #setupView .modeHint{margin-top:6px !important;font-size:12px !important;}
 #setupView .startGameBtn{padding:13px !important;}
 
@@ -1942,18 +1940,6 @@ body {
 
 </style>
 <style id="setup-hero-real-fix">
-/* Echte, gezielte Verkleinerung der oberen Info-Karte im Setup */
-#setupView .wrap > .card:first-child{
-  padding: 6px !important;
-  margin-bottom: 6px !important;
-}
-
-#setupView .wrap > .card:first-child .setupHero{
-  font-size: 12.75px !important; /* ca. 15% kleiner als 15px */
-  line-height: 1.22 !important;
-  margin: 0 !important;
-}
-
 /* === compact setup layout === */
 .setup-grid-compact{
   display:grid;
@@ -5543,7 +5529,6 @@ body > .card:has(.historyToolbarRight){
 <div class="headerTitle">Setup</div>
 </div>
 <div class="wrap">
-<div class="card"><div class="setupHero">Hier bereitest du ein Spiel vor. Du legst Spiel, Modus, Spielart, Ort und Spieler fest und kannst später jederzeit wieder in dieses Setup zurückkehren.</div></div>
 
 
 <div class="card">
@@ -6098,7 +6083,8 @@ function syncSetupUI(){
   if(document.getElementById("setupInfoCounter")) document.getElementById("setupInfoCounter").textContent=String((board.info||"").length) + "/100";
   const locked=boardHasData(board);
   document.getElementById("setupModeSelect").classList.toggle("locked",locked);
-  document.getElementById("setupModeHint").textContent=locked?"Der Modus ist für dieses Spiel gesperrt, weil schon Daten oder Notizen erfasst wurden. Nach „Spielverlauf löschen“ kannst du ihn wieder ändern.":"Du kannst den Modus hier frei vorbereiten, solange noch keine Daten oder Notizen vorhanden sind.";
+  document.getElementById("setupModeHint").textContent=locked?"Der Modus ist für dieses Spiel gesperrt, weil schon Daten oder Notizen erfasst wurden. Nach „Spielverlauf löschen“ kannst du ihn wieder ändern.":"";
+  document.getElementById("setupModeHint").classList.toggle("hidden",!locked);
   const root=document.getElementById("setupPlayers");
   const count = Number(board.mode) || 0;
   root.innerHTML=Array.from({length: count}).map((_,idx)=>{
