@@ -76,4 +76,4 @@
 6. Nach dem Go: Version in `pwa.js` und `sw.js` erhöhen, in `neuigkeiten.js` oben Version, Datum und Punkte eintragen, Testlauf, nach `main` hochladen. GitHub Pages braucht meist ein bis zwei Minuten.
 7. Prüfen, dass unter https://spielanalyse.fuchs-boule.de dieselben Dateien liegen wie im Repository. Erst dann „online“ melden.
 8. Dem Eigentümer erklären, wie das Update aufs Handy kommt: App mit Internet öffnen, im Fuchs-Fenster „Jetzt aktualisieren“ tippen, sonst Zahnrad, „App und Updates“.
-9. Neue Entscheidungen hier eintragen, Startdatei aktualisieren und schicken. Dafür seine bisherige Startdatei hochladen lassen, der Schlüsselteil bleibt unverändert.
+9. Neue Entscheidungen hier eintragen, Startdatei aktualisieren und schicken. Dafür seine bisherige Startdatei hochladen lassen, der Schlüsselteil bleibt unverändert. Danach auch die Übersicht `Fuchs_Apps_Uebersicht.txt` (alle fünf Apps, ohne Schlüssel und PIN) erneuern und mitschicken: Versionen, Offenes, was zu tun ist. Alle Textdateien müssen auch nach einem Jahr ohne Vorwissen reichen (Wunsch des Eigentümers, 31.12.2026).
